@@ -1,5 +1,213 @@
 # Competitive analysis: Bulwark
 
+**Date:** 2026-12-23 · **Waxwing:** v0.26.3 · **Bulwark:** 1.25.0 (2026-12-23)
+
+The [August 2026 snapshot](#appendix-august-2026-snapshot) compared Waxwing v0.12.0 with
+Bulwark v1.8.1 and treated Bulwark as one Next.js server. That picture is out of date on
+both sides. This page is the current comparison. Claims about Bulwark are cited to their
+docs, the homepage, GitHub, or jmap.io, all read on 2026-12-23. Claims about Waxwing are
+cited to a path in this repository.
+
+Bulwark (<https://bulwarkmail.org>) is still the closest direct competitor: a JMAP webmail
+client written for Stalwart. It now ships as **two editions of one codebase**. Comparing
+Waxwing only with the Node edition misses the product a Stalwart operator is actually
+offered when they want static files.
+
+## 1. Three shapes, not two
+
+| | Waxwing | Bulwark (full) | Bulwark Lite |
+|---|---|---|---|
+| Runtime | Static files. No process, no database, no container of its own | Node.js process: Docker image, standalone tarball, or `npm start` ([editions](https://bulwarkmail.org/docs/getting-started/editions)) | Static files, the `webmail-lite` image, or a Stalwart Application ([Lite](https://bulwarkmail.org/docs/getting-started/lite), [editions](https://bulwarkmail.org/docs/getting-started/editions)) |
+| What a server process does | — | Credential encryption, OAuth PKCE, runtime config, settings sync, setup wizard, admin console, plugin sandbox and HTTP proxy ([architecture](https://bulwarkmail.org/docs/development/architecture)) | None. Server-only trees are deleted at export; leftover config is `config.json` and `policy.json` ([architecture](https://bulwarkmail.org/docs/development/architecture)) |
+| Mail traffic | Browser → JMAP | Browser → JMAP after auth bootstrap; the Node process is not a mail proxy ([architecture](https://bulwarkmail.org/docs/development/architecture)) | Browser → JMAP |
+| Stalwart versions | Tested against 1.0.0 and 0.16.27 ([README](../README.md), [ADR-048](adr/048-stalwart-1-0-is-a-second-baseline.md)) | Releases after 1.22 need Stalwart 1.0.3 or newer; 1.22 is the last line for 0.16 ([Stalwart setup](https://bulwarkmail.org/docs/getting-started/stalwart-setup)) | The same as full Bulwark ([Stalwart setup](https://bulwarkmail.org/docs/getting-started/stalwart-setup)) |
+| Hosted by Stalwart | Yes — `waxwing-stalwart.zip` as an Application ([deployment](deployment.md)) | No. The container is a separate origin | Yes — `bulwark-lite-stalwart.zip`, Stalwart 1.0.3+ ([Install on Stalwart](https://bulwarkmail.org/docs/deployment/stalwart-app)) |
+| Cross-origin host | Possible; Stalwart's permissive CORS is the documented trade-off ([deployment](deployment.md)) | Typical: the container sits on its own host | Required unless Stalwart itself serves Lite; Lite's docs tell the operator to turn on permissive CORS ([Lite](https://bulwarkmail.org/docs/getting-started/lite)) |
+| Licence | AGPL-3.0-only; `@waxwing/jmap` and `@waxwing/jscontact` MIT ([README](../README.md)) | AGPL-3.0-only, with an additional app-store permission in [`LICENSE`](https://github.com/bulwarkmail/webmail/blob/main/LICENSE); GitHub currently reports the licence as `NOASSERTION` | Same repository, same licence |
+| Age / activity (GitHub, 2026-12-23) | Repo created 2026-08-17; latest release v0.26.3 the same day as this page; 1 star | Repo created 2026-03-13; 73 GitHub releases; 1.25.0 published 2026-12-23; 1 765 stars; 347 forks; 77 open issues; Discussions on | Same repository |
+| Contributors | One primary author | 187 listed by the GitHub contributors API; `rathlinus` holds 7 837 of the counted commits | Same repository |
+| Third-party security audit | none | none stated | none stated |
+| Public try-it | Screenshots on the [project site](https://heiko-w.github.io/waxwing/). No hosted mailbox | [demo.bulwarkmail.org](https://demo.bulwarkmail.org) — fixture data, no mail server ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)) | Same demo mode, including a static export with `"demoMode": true` ([Lite](https://bulwarkmail.org/docs/getting-started/lite)) |
+
+jmap.io currently lists Bulwark as a Next.js client and does not list Waxwing
+([software.html](https://jmap.io/software.html), [source](https://github.com/jmapio/jmapio.github.io/blob/master/pages/software.liquid)).
+The same page lists [ihasmail](https://ihasmail.org/), another Stalwart webmail; that
+project's homepage says it ends on 7 January 2027. ihasmail is not analysed here.
+
+The homepage comparison table is the operator-facing split
+([bulwarkmail.org](https://bulwarkmail.org)): Lite keeps mail, calendar, contacts, files,
+several accounts, and password+TOTP; it drops the admin console, plugins (including
+S/MIME), office editing, and web push. Single sign-on in Lite works only when Stalwart
+serves Lite.
+
+## 2. What Lite actually keeps, and what it switches off
+
+Lite is the edition that now occupies the "static files, Stalwart can serve it" niche
+Waxwing was written for. The editions page and the Lite page agree on the cut
+([editions](https://bulwarkmail.org/docs/getting-started/editions),
+[Lite](https://bulwarkmail.org/docs/getting-started/lite)):
+
+**Still in Lite**
+
+- Mail, threads, search, compose, drafts, scheduled send, filters, vacation
+- Calendar, contacts, files, including JMAP sharing
+- Several accounts at once, each with its own session
+- Password login, with TOTP where the server asks
+- Themes, settings pages, settings export and import
+- Demo mode with no server
+- A web app manifest, so the browser can add it to a home screen
+
+**Off in Lite, because they needed the Node process**
+
+- Setup wizard and admin console
+- Plugins, and with them S/MIME
+- OAuth / OIDC configuration, except the OpenID redirect Stalwart itself can do when it
+  serves Lite
+- Account security tab: password change, TOTP enrolment, app passwords, API keys
+- iCal / webcal URL subscriptions and CalDAV discovery (`.ics` import remains)
+- Office document editing
+- `mailto:` protocol handler
+- Settings that follow a user between devices, apart from a later, narrower sync of the
+  settings the mobile app shares
+- Web push, unread badge, and **any service worker at all**
+- Offline mode, which the offline docs say needs that service worker
+  ([offline](https://bulwarkmail.org/docs/features/email/offline),
+  [PWA](https://bulwarkmail.org/docs/features/pwa))
+
+Lite's own security notes: a remembered sign-in keeps a Stalwart refresh token in
+`localStorage`; the export contains inline hydration scripts, so `script-src` has to allow
+`'unsafe-inline'` ([Lite](https://bulwarkmail.org/docs/getting-started/lite)).
+
+## 3. Offline, push, and the installed app
+
+The August page said Bulwark had no offline mail. That sentence is now wrong for the full
+edition and still right for Lite.
+
+| | Waxwing | Bulwark (full) | Bulwark Lite |
+|---|---|---|---|
+| Service worker | Yes — precache, notifications, badge ([`apps/web`](../apps/web)) | Yes ([PWA](https://bulwarkmail.org/docs/features/pwa)) | **None** ([PWA](https://bulwarkmail.org/docs/features/pwa), [Lite](https://bulwarkmail.org/docs/getting-started/lite)) |
+| Offline mail | On by default: local replica, offline reading, outbox that survives reload and reconnect ([README](../README.md), [ADR-041](adr/041-the-session-document-lives-with-the-credentials.md)) | Opt-in per device: "Keep mail on this device", last 30 days of Inbox and opened folders, up to 250 MB, encrypted in IndexedDB; calendar, contacts, files and search stay online-only ([offline](https://bulwarkmail.org/docs/features/email/offline)) | **None** ([offline](https://bulwarkmail.org/docs/features/email/offline)) |
+| Web Push | Contentless by default, direct to the browser push service ([ADR-017](adr/017-web-push-contentless.md)); sender and subject can be carried (v0.15.0) | Through a push relay, hosted Bulwark relay by default, or one the admin adds ([PWA](https://bulwarkmail.org/docs/features/pwa)) | **None** |
+| Live updates while open | SSE ([ADR-005](adr/005-sse-fetch-reader-not-eventsource.md)) | JMAP push ([architecture](https://bulwarkmail.org/docs/development/architecture)) | Browser-side JMAP push is part of the client; background push is not |
+
+Waxwing's remaining offline limit is stated in the README: cached mail is not encrypted at
+rest, because a browser has nowhere to put a key an attacker with the same profile could
+not also reach. Full Bulwark encrypts the offline store with a non-extractable AES-GCM
+key and says plainly that this does not protect against someone who can use the unlocked
+browser profile ([offline, organisation guide](https://bulwarkmail.org/docs/guides/organisation/offline-mode)).
+
+## 4. Features, as of these versions
+
+August's gap list is not the current gap list. Waxwing v0.13.0 closed most of the ranked
+items; later releases added Stalwart 1.0 support, shared calendars and address books, and
+group Sent filing. What follows is the current remainder, not a replay of August.
+
+### 4.1 Where Bulwark is still ahead
+
+These are reasons a Stalwart operator would still pick Bulwark. "Lite" means the static
+edition keeps the feature.
+
+| Feature | Full | Lite | Waxwing |
+|---|---|---|---|
+| Several accounts signed in **at once**, with a unified / merged inbox | yes ([homepage](https://bulwarkmail.org), [Lite](https://bulwarkmail.org/docs/getting-started/lite)) | yes | Up to five remembered accounts, one active at a time; switching re-authenticates ([ADR-037](adr/037-the-account-switcher-ships-without-store-isolation.md), `MAX_ACCOUNTS` in `apps/web/src/auth/account-registry.ts`). Shared and delegated accounts of the signed-in session do sync. The calendar merges calendars from every calendar-serving account ([ADR-047](adr/047-the-calendar-merges-accounts-the-rails-do-not.md)). There is no unified mail inbox |
+| Tasks | yes ([architecture](https://bulwarkmail.org/docs/development/architecture) lists task views) | same client | none |
+| Day view, drag-to-reschedule, iCal/webcal subscriptions | yes ([homepage](https://bulwarkmail.org); subscriptions off in Lite) | day view yes; URL subscriptions no | Month, week and agenda (`apps/web/src/calendar/CalendarPage.tsx`). Series editing with a scope question, participants and RSVP, `.ics` import. No URL subscriptions |
+| Password + TOTP on the password form | yes ([editions](https://bulwarkmail.org/docs/getting-started/editions)) | yes | Password sign-in is HTTP Basic, which cannot carry a second factor; OAuth is the path that can ([ADR-024](adr/024-password-sign-in-sits-behind-a-disclosure.md)). App passwords exist as a Stalwart self-service feature ([ADR-027](adr/027-stalwart-self-service-is-a-gated-enhancement.md)) |
+| Account security tab (password, TOTP enrolment, app passwords) | yes | **no** | Password change, app passwords, and (on Stalwart 1.0) signed-in apps, under Settings → Account & security ([README](../README.md), [ADR-027](adr/027-stalwart-self-service-is-a-gated-enhancement.md)). TOTP enrolment is not shipped ([ADR-027](adr/027-stalwart-self-service-is-a-gated-enhancement.md)) |
+| S/MIME decrypt and sign | plugin, privileged | **no** | Signed and encrypted mail is recognised and explained; no cryptography is performed (§5.1 of the August text, still the project's position) |
+| Plugins, office editing, admin console, setup wizard, organisation policies | yes | policies from `policy.json`; the rest no | Admin is a non-goal (spec §1.4). Branding is `config.json` + `theme.css`. A config generator lives in Settings → Server |
+| Languages | 34, including ar/he/fa with RTL ([contributing](https://bulwarkmail.org/docs/development/contributing), [`i18n/routing.ts`](https://github.com/bulwarkmail/webmail/blob/main/i18n/routing.ts)) | same bundles | 14: `cs de en es fr it ja nl pl pt ru tr uk zh`. English and German were written by a person; the other twelve are machine-generated ([ADR-036](adr/036-machine-translation-with-a-mechanical-gate.md)). RTL is prepared (`RTL_LANGUAGES` in `apps/web/src/i18n/index.ts`) and unused |
+| Native mobile apps | beta ([homepage](https://bulwarkmail.org)) | n/a | non-goal; responsive PWA |
+| Hosted demo | yes | yes | no |
+
+The architecture page, updated 15 December 2026, still says "29" locales and lists 29
+codes. The contributing page (16 December), the features overview, the homepage, and
+`i18n/routing.ts` all say 34. This comparison uses 34.
+
+### 4.2 Where Waxwing is ahead of Lite, and of full Bulwark
+
+Against **Lite**, which is the static competitor:
+
+1. **A service worker, offline mail, and Web Push.** Lite has none of the three.
+2. **OAuth even when Stalwart is not the host.** Waxwing does PKCE in the browser
+   ([ADR-006](adr/006-oauth-token-posture-no-revocation.md)). Lite's OAuth works only when
+   Stalwart serves Lite.
+3. **Account security in the client** without a Node process: password and app passwords,
+   and on Stalwart 1.0 the list of signed-in apps.
+4. **Stalwart 0.16 as well as 1.0.** Current Bulwark after 1.22 requires Stalwart 1.0.3.
+5. **Push without a relay**, on the installed app.
+
+Against **full Bulwark**, the August reasons that still hold, restated against current
+docs:
+
+1. **No Waxwing process.** Full Bulwark still needs Node, a port, and usually a reverse
+   proxy. Lite matches Waxwing on "no process" and then gives up push, offline, plugins
+   and the admin console.
+2. **Offline by default**, including a cold start of the installed app onto the replica
+   rather than a sign-in form ([ADR-041](adr/041-the-session-document-lives-with-the-credentials.md)).
+   Full Bulwark's offline mode is real now, and opt-in, and mail-only.
+3. **Push that does not go through a third-party relay** unless the operator chooses
+   otherwise. Full Bulwark's default path is the hosted Bulwark relay.
+4. **Verifiable releases.** `SHA256SUMS` plus `gh attestation verify --source-ref`
+   ([README](../README.md), [SECURITY.md](../SECURITY.md)). Full Bulwark documents
+   `.sha256` files and, since 1.12.0, attestations ([homepage](https://bulwarkmail.org)).
+5. **A stated test rule** — a test must fail when the fix is removed
+   ([CONTRIBUTING.md](../CONTRIBUTING.md)) — and a size budget of 300 KB gz initial JS
+   enforced in CI (`.size-limit.js`).
+
+### 4.3 Closed since August, so they are not gaps
+
+Sieve filter rules (`features.sieveEditor` is read in
+`apps/web/src/settings/sieve/FiltersSection.tsx`), calendar, files with sharing, multiple
+accounts as a registry, scheduled send, templates, saved searches, snooze, print, ZIP of
+attachments, `.eml` import, List-Unsubscribe, TNEF unpacking, read receipts the reader
+confirms, `mailto:` protocol handler (`apps/web/public/manifest.json`), and fourteen
+languages. The August ranking in the appendix records that work.
+
+PGP/S/MIME **verification** is still not done. §5.1 of the August text is still the
+reasoning: PGP verification is buildable with public keys; S/MIME verification is blocked
+on a trust root the browser does not expose; a tick this client has not earned would be
+worse than no tick.
+
+## 5. What should not be copied
+
+The August refusals still hold, with one correction: Lite shows that a static export of
+Bulwark is possible, and that the export drops the features that needed the server.
+
+- **Plugin system, office editing, hosted push relay, IMAP legacy proxy, native apps,
+  admin dashboard.** Each either needs a process Waxwing will not run, or is an explicit
+  non-goal (spec §1.4).
+- **A public demo that is a real mailbox.** Nobody should hand a live account to a demo.
+  A fake JMAP server is a second implementation, maintained forever. The honest public
+  demo is the one Bulwark already runs: fixture data in the client, nothing saved or
+  sent, reload starts over ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)).
+  Waxwing does not have that yet. [docs/introducing-waxwing.md](introducing-waxwing.md)
+  records the same constraint for anyone preparing a listing.
+- **Theme ZIP upload** as Bulwark has it. Arbitrary CSS is not inert. A safe version
+  would accept only `--waxwing-*` properties with validated values.
+
+## 6. Discoverability, as of this date
+
+This is not a feature comparison. It is why a Stalwart operator may never see Waxwing.
+
+| Surface | Bulwark | Waxwing |
+|---|---|---|
+| [jmap.io/software.html](https://jmap.io/software.html) | listed | not listed |
+| Project site | [bulwarkmail.org](https://bulwarkmail.org), with a public demo | [heiko-w.github.io/waxwing](https://heiko-w.github.io/waxwing/) — screenshots, install snippet, limitations; no demo |
+| Stalwart community | Named in the August 2026 thread [What are you using for web mail?](https://support.stalw.art/t/what-are-you-using-for-web-mail/1428) | Not named in that thread |
+| GitHub Discussions | on | off (`has_discussions: false` on [Heiko-W/waxwing](https://github.com/Heiko-W/waxwing), read 2026-12-23) |
+
+Draft listing text, not submitted anywhere, is in
+[introducing-waxwing.md](introducing-waxwing.md).
+
+---
+
+## Appendix: August 2026 snapshot
+
+The rest of this file is the 2026-08-19 text, kept so the ranking that drove v0.13.0 stays
+readable. Version numbers, "Bulwark has no offline", "Waxwing has no calendar", and the
+open rows of the ranked list describe that date. The current comparison is §§1–6 above.
+
 **Date:** 2026-08-19 · **Waxwing:** v0.12.0 · **Bulwark:** v1.8.1 (2026-08-06)
 
 Bulwark (<https://bulwarkmail.org>, AGPL-3.0) is the closest thing Waxwing has to a direct
@@ -9,7 +217,7 @@ building — which of the gaps a static-only client can close at all.
 
 Sources are linked inline. Everything about Waxwing is cited to a path in this repository.
 
-## 1. The two projects are not the same shape
+### A.1 The two projects are not the same shape
 
 | | Waxwing | Bulwark |
 |---|---|---|
@@ -25,9 +233,9 @@ Sources are linked inline. Everything about Waxwing is cited to a path in this r
 
 The runtime row is the whole disagreement. Several Bulwark features exist *because* there is a
 server to put them on. Copying the feature without copying the server is sometimes possible
-(§3), sometimes not (§5).
+(§A.3), sometimes not (§A.5).
 
-## 2. Feasibility: what Stalwart actually offers a static client
+### A.2 Feasibility: what Stalwart actually offers a static client
 
 Verified against Stalwart `main` @ `9497a5d` (2026-08-18), release v0.16.18.
 
@@ -54,12 +262,12 @@ features.
 
 **The one trap:** Stalwart's encryption-at-rest encrypts *incoming plaintext* with the user's
 public PGP key or S/MIME certificate. On such an account a client without PGP/S/MIME **cannot
-read the mailbox at all**. That makes §4.3 a correctness issue for a class of deployments, not a
+read the mailbox at all**. That makes §A.4.3 a correctness issue for a class of deployments, not a
 comfort feature.
 
-## 3. Gaps — features Bulwark ships and Waxwing does not
+### A.3 Gaps — features Bulwark ships and Waxwing does not
 
-### 3.1 Whole subsystems missing
+#### A.3.1 Whole subsystems missing
 
 | Feature | Bulwark | Waxwing | Waxwing's own position |
 |---|---|---|---|
@@ -74,7 +282,7 @@ comfort feature.
 `docs/configuration.md:142` ("Whether to offer the Sieve filter UI") — **no code reads it.** A
 documented switch for a feature that does not exist.
 
-### 3.2 Mail and compose
+#### A.3.2 Mail and compose
 
 | Feature | Bulwark | Waxwing |
 |---|---|---|
@@ -93,7 +301,7 @@ documented switch for a feature that does not exist.
 | `mailto:` / `webcal:` protocol handler | released | none — `apps/web/public/manifest.json` has no `protocol_handlers` |
 | Saved searches | filter panel | backlog (FR-SRCH-03 remainder) |
 
-### 3.3 Platform and ecosystem
+#### A.3.3 Platform and ecosystem
 
 | | Bulwark | Waxwing |
 |---|---|---|
@@ -106,7 +314,7 @@ documented switch for a feature that does not exist.
 | Native mobile | React Native/Expo app (**beta**, "do not rely on this for primary email yet") | non-goal (FR-UI-03) — responsive PWA |
 | Legacy IMAP servers | Legacy Proxy (**pre-1.0**, "wire shapes can change without notice", CardDAV write path returns `forbidden`) | non-goal |
 
-## 4. Where Waxwing is ahead
+### A.4 Where Waxwing is ahead
 
 Worth stating, because these are the reasons to *not* switch to Bulwark:
 
@@ -122,9 +330,9 @@ Worth stating, because these are the reasons to *not* switch to Bulwark:
 6. **Size budget** — 256 KB gz against a 300 KB ceiling, enforced in CI.
 7. **Documented refusals.** 22 ADRs saying what was not built and why.
 
-## 5. What should not be copied
+### A.5 What should not be copied
 
-### 5.1 S/MIME and PGP: what shipped, and what a key store would take
+#### A.5.1 S/MIME and PGP: what shipped, and what a key store would take
 
 M5.15 ships the half that needs no cryptography — recognising a signed or encrypted message from
 its MIME structure and telling the reader so. That closes the worst symptom: on an account with
@@ -170,7 +378,7 @@ inside it: PGP signature verification first (public keys only, no new class of s
 decryption, then S/MIME — which stays blocked on the trust root until a browser exposes one or the
 project accepts owning a CA bundle.
 
-### 5.0 Assessed and declined, with reasons (2026-08-19)
+#### A.5.0 Assessed and declined, with reasons (2026-08-19)
 
 Rank 9 of the closing list was worked through item by item. Two of the four are not
 implementable in this architecture at all, and two are owner decisions rather than engineering
@@ -245,10 +453,10 @@ values — which is a parser and a validator, not an unzip.
 - **Native app.** Explicit non-goal, and Bulwark's own is beta.
 - **Admin dashboard.** Stalwart's own WebUI covers it (spec §1.4).
 
-## 6. Ranked closing list
+### A.6 Ranked closing list
 
 **Status as of 2026-08-19.** Five rows are done, one is partly done, one is assessed and
-deliberately declined (§5.0), and two remain open. The table is the original ranking with the
+deliberately declined (§A.5.0), and two remain open. The table is the original ranking with the
 outcome against each entry, so what is left stays legible.
 
 | Rank | Status |
@@ -257,7 +465,7 @@ outcome against each entry, so what is left stays legible.
 | 2 Calendar | **done** — month, week and agenda views (M5.6, M5.13); create/edit/delete for single events (M5.11). Series are read-only BY DESIGN — a recurrence scope editor is the one deliberate omission, see `isEditable` |
 | 3 Multi-account | **done, by switching** (M5.10/M5.14/M5.16) — registry, derived scopes, per-account forget, add-account and a switcher. NOT concurrent sessions: one account is active at a time, so a unified inbox across accounts remains out of reach without reworking the session provider |
 | 4 More languages | **pipeline done** (M5.9) — Weblate config, `docs/translating.md`, RTL scripts pre-listed. The strings themselves need speakers, not a machine |
-| 5 S/MIME / PGP read + verify | **reading done** (M5.15, M5.19) — signed and encrypted mail is recognised and explained, and the signature part no longer appears as an attachment. No cryptography is performed. Verification and decryption remain, and §5.1 now says which parts are blocked on what: PGP verification is buildable (public keys only), S/MIME verification is blocked on a trust root the browser does not expose |
+| 5 S/MIME / PGP read + verify | **reading done** (M5.15, M5.19) — signed and encrypted mail is recognised and explained, and the signature part no longer appears as an attachment. No cryptography is performed. Verification and decryption remain, and §A.5.1 now says which parts are blocked on what: PGP verification is buildable (public keys only), S/MIME verification is blocked on a trust root the browser does not expose |
 | 6 Files (FileNode) | **done** — M5.7; browse, upload, folders, delete, download, an inline preview (M5.17) on the reader's own policy, and RFC 9670 sharing (M5.18): a principal picker, three named roles, and grants written one at a time. Measured against the live server, which is how the `Principal/query` `name` filter was found to return nobody |
 | 7 Templates, scheduled send, saved searches, snooze | **done** — M5.4/M5.5/M5.8, all four |
 | 8 Small parity items | **done** — M5.3, all seven |
@@ -270,9 +478,9 @@ building is the *pipeline* — a Weblate connection, the RTL switch, and a contr
 and then letting speakers fill it. That is the reading of "possible and sensible" this project
 should take.
 
-### The original ranking
+#### The original ranking
 
-Ordered by (reason to choose Bulwark) ÷ (cost, given §2).
+Ordered by (reason to choose Bulwark) ÷ (cost, given §A.2).
 
 | # | Gap | Why it ranks here |
 |---|---|---|
@@ -285,3 +493,8 @@ Ordered by (reason to choose Bulwark) ÷ (cost, given §2).
 | 7 | Templates, scheduled send, saved searches, snooze | Ordinary backlog items, each small. |
 | 8 | Small parity items | Print menu entry, `mailto:` protocol handler, ZIP-download of attachments, `.eml` import, forward-as-attachment, List-Unsubscribe, PWA badge. |
 | 9 | Setup wizard, theme upload, MDN, TNEF | Lowest ratio; MDN needs hand-built MIME, TNEF is a decoder for a Microsoft legacy format. |
+
+The August ranking's calendar row said series were read-only. That was true of v0.13.0.
+v0.15.0 added series editing, invitations and RSVP ([README](../README.md);
+`apps/web/src/calendar/CalendarPage.tsx`). The appendix keeps the August sentence so the
+history stays honest; §4 is the current state.
