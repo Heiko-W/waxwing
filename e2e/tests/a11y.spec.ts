@@ -83,9 +83,12 @@ const EXTRA_RULES = ['landmark-unique', 'landmark-one-main']
 
 /**
  * The mail body frame, excluded from every scan below. `AxeBuilder` injects itself into EVERY frame,
- * and this one is `sandbox="allow-same-origin"` with no `allow-scripts` — so axe cannot execute
+ * and this one is sandboxed with `allow-same-origin` and no `allow-scripts` — so axe cannot execute
  * inside it and each pass waits out its own budget before giving up. That cost 39.0s per reading-pane
- * test against 1.2–1.9s for every other screen.
+ * test against 1.2–1.9s for every other screen. The live attribute is
+ * `allow-same-origin allow-popups allow-popups-to-escape-sandbox`, so the exclude has to be a
+ * substring match: an exact `sandbox="allow-same-origin"` selector stopped matching when the popup
+ * tokens were added, and on this runner the unmatched scan then hung until the 180s timeout.
  *
  * The exclusion is free of coverage, which was measured rather than assumed. A probe planted an
  * `<img>` with no alt and an empty `<a href>` into the frame's document (reachable from the parent,
@@ -104,7 +107,7 @@ const EXTRA_RULES = ['landmark-unique', 'landmark-one-main']
  * decision, not a timeout"). There was nothing to narrow: WCAG conformance for a stranger's HTML was
  * never being checked, only paid for.
  */
-const MAIL_BODY_FRAME = 'iframe[sandbox="allow-same-origin"]'
+const MAIL_BODY_FRAME = 'iframe[sandbox*="allow-same-origin"]'
 
 async function scan(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page })
