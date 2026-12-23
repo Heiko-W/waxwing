@@ -15,6 +15,7 @@ in enough detail to argue with, because more than one report that first looked i
 turned out to be the interesting one.
 
 **Supported versions:** the latest release. Waxwing is pre-1.0 and there are no backports.
+The checkable list for calling a release 1.0 is [`docs/v1-checklist.md`](docs/v1-checklist.md).
 
 ---
 
@@ -306,16 +307,19 @@ threat in this document, because a modified Waxwing sees everything the real one
   the three cases named in "The threat" above it covers the first two — the compromised CDN
   and the hoster who edits the bundle — and not the third, the supply-chain attack on the
   build. The attestation is what covers that one; verify it if the artefact matters.
-- **`autoUpdateFrequency` is a standing decision to run future code nobody has reviewed.**
-  The recommended Stalwart install points `resourceUrl` at
-  `releases/latest/download/waxwing-stalwart.zip` and re-fetches weekly, which means every
-  future release executes in your users' browsers, against their mailboxes, without anyone
-  at your site looking at it — including a release published by whoever compromises this
-  project next. That is a real convenience and a real transfer of trust, and the trade is
-  yours to make rather than ours. **If it is not a trade you want: pin
-  `resourceUrl` to a versioned asset** (`…/download/waxwing-stalwart-v0.26.3.zip`), drop
-  `autoUpdateFrequency`, and upgrade deliberately — verifying the checksum and the
-  attestation each time.
+- **Automatic updates are a standing decision to run future code nobody has reviewed.**
+  Pointing `resourceUrl` at `releases/latest/download/waxwing-stalwart.zip` means a later
+  release can execute in your users' browsers, against their mailboxes, without anyone at
+  your site looking at it — including a release published by whoever compromises this
+  project next. Stalwart does not verify the zip. On Stalwart 1.x the interval field is
+  `autoUpdateInterval`; on 0.16 it is `autoUpdateFrequency`. Omitting the field does not
+  freeze the version: the default is 90 days, after which the next unpack fetches the URL
+  again. That is a real convenience and a real transfer of trust, and the trade is yours
+  to make rather than ours. **If it is not a trade you want: pin `resourceUrl` to a
+  versioned asset** (`…/download/v0.26.3/waxwing-stalwart-v0.26.3.zip`) and upgrade
+  deliberately — verifying the checksum and the attestation each time.
+  [`docs/stalwart-admin-playbook.md`](docs/stalwart-admin-playbook.md) is the copy-ready
+  pin, upgrade and rollback sequence.
   [`docs/deployment.md`](docs/deployment.md#verifying-what-you-installed) spells out both
   forms and both commands.
 
