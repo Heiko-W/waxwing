@@ -26,7 +26,7 @@ Each row names how to check it. A row without a check is not on this list.
 | ID | Check | Status | Evidence / what would close it |
 | --- | --- | --- | --- |
 | S1 | The local and hosted gates are green on the release commit: `pnpm verify`, `pnpm check:actions:deep`, `pnpm verify:e2e`. | **Done** | README status; CI on `main`. Re-run on the commit that would be tagged. |
-| S2 | Initial JavaScript stays inside the 300 KB gz budget. | **Done** | `pnpm size` / `size-limit`. |
+| S2 | Initial JavaScript stays inside the 300 KB gz budget. | **Done** | `pnpm size` / `size-limit`. Measured 291.85 kB gzipped on 2026-12-23 after Vite 8.4.5. |
 | S3 | A person has used Waxwing as their daily mail client against a real Stalwart, with more than one mailbox, long enough for defects that tests miss to show up. | **Open** | README still records that this use has not happened. Close with a dated note of which servers and mailboxes were lived in, and with the defects from that use closed or accepted. |
 | S4 | Defects found in that daily use that lose mail, send twice, or leave a folder empty are closed. | **Open** | Depends on S3. The existing outbox and sync suites stay necessary; they are not a substitute for S3. |
 
@@ -37,7 +37,7 @@ Each row names how to check it. A row without a check is not on this list.
 | D1 | A queued send is never silently re-sent after a lost response (`EmailSubmission` is not idempotent). | **Done** | Outbox chaos suite; M3.3 / ADR notes in the implementation plan. |
 | D2 | Offline actions survive reload, tab hand-over and reconnect; a transient failure stays pending rather than rolling back. | **Done** | Same outbox work; FR-OFF-03. |
 | D3 | Opening a folder shows that folder, not a cache window of it. | **Done** | ADR-030. |
-| D4 | End-to-end coverage asserts that mail, drafts and flags survive the paths that have already lost data once (open/close draft, send leftovers, folder window deltas). | **Open** | Unit and existing E2E cover many of these paths. A dedicated E2E data-integrity pass is still outstanding; 1.0 waits on that pass being green, with a test that fails when the protection is removed. |
+| D4 | End-to-end coverage asserts that mail, drafts and flags survive the paths that have already lost data once (open/close draft, send leftovers, folder window deltas). | **Done** | `e2e/tests/integrity.spec.ts` runs in `pnpm e2e:write` against the live Stalwart fixture and reads the mailbox back over JMAP. Green on 2026-12-23 against 1.0.0 and 0.16.27: open/close leaves a foreign draft's id, blob, body, Bcc, attachments and unmatched From untouched; closing immediately after typing keeps the body; a queued flag survives a dropped JMAP replay. Send leftovers stay in `e2e/tests/write.spec.ts` (one Sent copy, `$draft` cleared). Folder-window deltas stay in `e2e/tests/read.spec.ts` (`M-13 mail older than the cache window`). |
 | D5 | Creates that JMAP cannot make idempotent are documented, and a retry does not invent a second object without the user seeing it. | **Done** as a stated limit | [ADR-038](adr/038-creates-are-not-idempotent-and-jmap-offers-no-key.md). The limit stays named at 1.0. |
 
 ## Security posture
@@ -47,8 +47,8 @@ Each row names how to check it. A row without a check is not on this list.
 | C1 | HTML mail is sanitised and rendered in a script-free sandbox; remote content is blocked by default. | **Done** | [`SECURITY.md`](../SECURITY.md) §1; `packages/mail-html` tests. |
 | C2 | Tokens are not stored in `localStorage`; public-computer mode wipes the ephemeral replica. | **Done** | [`SECURITY.md`](../SECURITY.md) §3. |
 | C3 | Release artefacts carry `SHA256SUMS` and a Sigstore provenance attestation; the documented verify commands include `--source-ref`. | **Done** | Release workflow; verified against the published v0.26.3 zip on 2026-12-23 (`sha256sum -c` OK; `gh attestation verify … --source-ref refs/tags/v0.26.3` exit 0). |
-| C4 | No open advisory in a package that ships in the browser bundle, unless the advisory is shown not to apply and the exception is written next to the pin. | **Open** | `pnpm audit --prod` on 2026-12-23 reports DOMPurify `GHSA-hrxw-jjj6-2g2j` (high) and `GHSA-qm7q-q8h9-jg8q` (moderate) against 3.4.17. Close by shipping a patched DOMPurify, or by a written finding that Waxwing's call sites cannot reach the advisory. |
-| C5 | Build-time advisories that do not ship are triaged in [`SECURITY.md`](../SECURITY.md) §5, not left unnamed. | **Open** | `pnpm audit` on 2026-12-23 reports further advisories in Vite and other toolchain packages. The earlier Vite hold (budget) needs a fresh measurement after any bump. |
+| C4 | No open advisory in a package that ships in the browser bundle, unless the advisory is shown not to apply and the exception is written next to the pin. | **Done** | `apps/web` and `packages/mail-html` ship DOMPurify 3.5.2. `pnpm audit --prod` on 2026-12-23 reports no known vulnerabilities. |
+| C5 | Build-time advisories that do not ship are triaged in [`SECURITY.md`](../SECURITY.md) §5, not left unnamed. | **Done** | `pnpm audit` on 2026-12-23 reports no known vulnerabilities. Vite is 8.4.5; initial JS is 291.85 kB gzipped, inside the 300 KB budget. [`SECURITY.md`](../SECURITY.md) §5 records that re-check. |
 | C6 | The threat model still matches the code: phishing check is friction; cached mail is not encrypted at rest; a user cannot verify the app the origin served. | **Accepted** | [`SECURITY.md`](../SECURITY.md). These stay named at 1.0. |
 | C7 | [`SECURITY.md`](../SECURITY.md) names a supported-version policy that matches 1.0 (today it says pre-1.0, latest release only, no backports). | **Open** | Update the policy in the same change that tags 1.0. |
 
