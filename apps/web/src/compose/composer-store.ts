@@ -85,6 +85,12 @@ export interface DraftWindow {
    */
   preserveOpenedContent: boolean
   /**
+   * The opened draft's From matches no identity of this account. The composer still selects the
+   * default identity so the message can be sent, but a draft save must keep the original sender
+   * until the user picks a From themselves.
+   */
+  preserveOpenedFrom: boolean
+  /**
    * The server body could not be loaded in full (missing, truncated, or fetch failed). While this
    * is set, autosave/close/send must never overwrite or destroy the server draft.
    */
@@ -115,6 +121,7 @@ export interface OpenDraftInit {
   readonly sourceFlag?: SourceFlag | undefined
   readonly sendOptions?: SendOptions
   readonly preserveOpenedContent?: boolean
+  readonly preserveOpenedFrom?: boolean
   readonly bodyIncomplete?: boolean
 }
 
@@ -133,6 +140,8 @@ export interface ComposerActions {
   closeDraft(id: string): void
   setMode(id: string, mode: DraftMode): void
   updateBody(id: string, body: string): void
+  /** Adopt the editor's canonical HTML without treating it as a user edit. */
+  replaceBody(id: string, body: string): void
   updateSubject(id: string, subject: string): void
   /**
    * Switch this message between rich text and plain-text-only (FR-CMP-01).
@@ -211,6 +220,7 @@ export const useComposerStore = create<ComposerStore>()((set, get) => ({
       sendOptions: init?.sendOptions ?? DEFAULT_SEND_OPTIONS,
       dirty: false,
       preserveOpenedContent: init?.preserveOpenedContent === true,
+      preserveOpenedFrom: init?.preserveOpenedFrom === true,
       bodyIncomplete: init?.bodyIncomplete === true,
       createdAt: Date.now(),
     })
@@ -245,6 +255,14 @@ export const useComposerStore = create<ComposerStore>()((set, get) => ({
     if (current === undefined || current.body === body) return
     const next = new Map(get().drafts)
     next.set(id, { ...current, body, dirty: true })
+    set({ drafts: next })
+  },
+
+  replaceBody(id, body) {
+    const current = get().drafts.get(id)
+    if (current === undefined || current.body === body) return
+    const next = new Map(get().drafts)
+    next.set(id, { ...current, body })
     set({ drafts: next })
   },
 
@@ -302,11 +320,13 @@ export const useComposerStore = create<ComposerStore>()((set, get) => ({
     const next = new Map(get().drafts)
     // Seeding the default identity passes markDirty:false so it never trips the close-guard;
     // a user-initiated From change uses the default (true).
+    const userChangedFrom = options?.markDirty ?? true
     next.set(id, {
       ...current,
       fromIdentityId: identityId,
       body,
-      dirty: current.dirty || (options?.markDirty ?? true),
+      dirty: current.dirty || userChangedFrom,
+      preserveOpenedFrom: userChangedFrom ? false : current.preserveOpenedFrom,
     })
     set({ drafts: next })
   },

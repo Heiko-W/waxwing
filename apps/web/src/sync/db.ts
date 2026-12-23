@@ -698,6 +698,10 @@ export interface DraftRow {
    */
   preserveOpenedContent?: boolean
   /**
+   * The opened draft's From matched no identity. A save keeps that sender until the user picks one.
+   */
+  preserveOpenedFrom?: boolean
+  /**
    * The server body was not loaded in full. Flush must refuse to write this row back, even after
    * a reload that reopens the local copy.
    */

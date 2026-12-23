@@ -23,6 +23,10 @@ export default defineConfig({
     // Stateful like the three above, and cleans up after itself for the same reason: there is no
     // file seed for the setup to reset. See the header of `files.spec.ts` on what it owns.
     '**/files.spec.ts',
+    // Data-integrity against the live fixture: foreign drafts, open-without-edit, outbox after a
+    // drop, offline sync, and the ADR-037/038 limits. Stateful (seeds Drafts + Inbox), so it
+    // belongs with the write harness and its per-run `[wwrite]` reset.
+    '**/integrity.spec.ts',
   ],
   // One shared fixture, stateful sends → serial + per-test reset (see write.spec.ts beforeEach).
   fullyParallel: false,
