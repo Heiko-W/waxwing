@@ -79,6 +79,7 @@ that auto-updates keeps working through its server's migration.
 - **The fixture is a pin plus a lesson.** `docker-compose.yml` pins one version at a time; the
   other is reached with `WAXWING_STALWART_TAG` (see `e2e/stalwart/README.md`). A fixture that
   trails upstream hides exactly this kind of break — the compose file's own history (finding I-1, and
-  the language spelling that changed in 0.16.20) says the same.
+  the language spelling that changed in 0.16.20) says the same. The 1.x pin moved to 1.3.2 in
+  ADR-051; 0.16.27 remains the other supported server.
 - **Not done here, deliberately:** nothing in Waxwing uses JMAP Object Metadata, connected
   applications or attachment search yet. They are available on 1.0 and are separate decisions.

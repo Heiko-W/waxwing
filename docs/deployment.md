@@ -173,12 +173,13 @@ they were probed against a live server:
 **Step 3 — open `https://mail.example.com/webmail/`.** Waxwing finds the JMAP session document
 at the same origin and you sign in.
 
-### Stalwart 1.0 and 0.16
+### Stalwart 1.3 and 0.16
 
-Waxwing runs on both. The server side differs in six places that matter to a deployer — each
-**measured** on a fixture of 0.16.27 and 1.0.0, not read off a changelog:
+Waxwing runs on both. The 1.x line is tested at 1.3.2; 1.0 introduced the differences below.
+The server side differs in six places that matter to a deployer — each **measured** on a
+fixture of 0.16.27 and 1.0.0, not read off a changelog:
 
-| | Stalwart 0.16 | Stalwart 1.0 |
+| | Stalwart 0.16 | Stalwart 1.0 and later |
 | --- | --- | --- |
 | Application: switch | `enabled` | `enable` |
 | Application: re-fetch cycle | `autoUpdateFrequency` (ms), default 90 days if omitted | `autoUpdateInterval` (ms), default 90 days if omitted |
@@ -211,19 +212,26 @@ curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
           "clientId": "https://webmail.example.com/oauth-client.json",
           "description": "Waxwing webmail",
           "redirectUris": { "https://webmail.example.com/oauth/callback": true },
-          "firstParty": true
+          "scopes": {
+            "mail": true,
+            "contacts": true,
+            "calendars": true,
+            "files": true,
+            "security": true,
+            "settings": true
+          }
         }
       }
     }, "c1"]]
   }'
 ```
 
-`firstParty` gives the token the account's full permissions, which the **Security** section
-(app passwords, language of server messages) needs: without it the server leaves its
-self-service interface out of the session and Waxwing hides that section rather than showing
-controls that cannot work. If you would rather grant less, omit it and list `scopes` instead
-(`mail`, `contacts`, `calendars`, `files`) — the app asks for all four and uses what it gets.
-Either way Stalwart 1.0 shows the user a consent screen once per sign-in before the password form.
+On Stalwart 1.0.0 a registered client used `firstParty: true` for full account permissions.
+From 1.0.3 that field is gone: an empty `scopes` set may request only sign-in, and mail is
+refused. The four service scopes are what mail, contacts, calendars and files need;
+`security` and `settings` put the **Security** section (app passwords, language of server
+messages) back on the session. Waxwing asks for those six and does not ask for `full`.
+Stalwart shows the user a consent screen once per sign-in.
 
 **Directory queries.** On 0.16 any user could look up any other; 1.0 turned that off. With it off,
 `Principal/query` answers *"The administrator has disabled directory queries."* — so the people
@@ -287,8 +295,8 @@ server {
 
     # Stalwart first — these paths belong to the server, not to the app. ALL SIX of them:
     # `/jmap/` and `/.well-known/` carry JMAP AND the OAuth discovery document, and `/auth/`,
-    # `/login`, `/api/` and `/logo` carry the rest of the OAuth flow — which is the DEFAULT
-    # sign-in button (`auth: ["oauth", "basic"]`). See "Why six paths and not three" below
+    # `/login`, `/api/`, `/logo` and `/ui-` carry the rest of the OAuth flow — which is the DEFAULT
+    # sign-in button (`auth: ["oauth", "basic"]`). See "Why these paths and not three" below
     # before shortening this list.
     # `proxy_buffering off` is REQUIRED, not tuning: /jmap/eventsource/ is the live channel,
     # and with nginx's default buffering the response never reaches the browser at all.
@@ -299,6 +307,7 @@ server {
     location /login  { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
     location /api/   { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
     location /logo   { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
+    location /ui-    { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
 
     # …then the app. `try_files` sends unknown paths to index.html so a deep-link
     # RELOAD (/mail/inbox/abc) is served by the app rather than 404ing.
@@ -367,13 +376,14 @@ default.
 
 ```caddy
 mail.example.com {
-    # The same six Stalwart paths as the nginx block, for the same reason.
+    # The same Stalwart paths as the nginx block, for the same reason.
     handle /jmap/* { reverse_proxy 127.0.0.1:8080 }
     handle /auth/* { reverse_proxy 127.0.0.1:8080 }
     handle /.well-known/* { reverse_proxy 127.0.0.1:8080 }
     handle /login* { reverse_proxy 127.0.0.1:8080 }
     handle /api/* { reverse_proxy 127.0.0.1:8080 }
     handle /logo* { reverse_proxy 127.0.0.1:8080 }
+    handle /ui-* { reverse_proxy 127.0.0.1:8080 }
     handle {
         root * /srv/waxwing
         # Editable without a rebuild — never let a browser hold an old copy.
@@ -387,7 +397,7 @@ mail.example.com {
 }
 ```
 
-**Why six paths and not three.** Waxwing's default `config.json` puts OAuth first
+**Why these paths and not three.** Waxwing's default `config.json` puts OAuth first
 (`auth: ["oauth", "basic"]`), so the prominent "Sign in" button on the sign-in screen is the
 OAuth one. That flow starts with an RFC 8414 discovery request to
 `<origin>/.well-known/oauth-authorization-server`, and Stalwart answers it with
@@ -397,12 +407,14 @@ request falls through `try_files` to `index.html`, the OAuth library gets HTML w
 JSON, and the button fails with "the server offers no secure sign-in". Even past that, the
 redirect to `/login` would load the Waxwing SPA instead of Stalwart's login page, and that page's
 POST to `/api/auth` would land in the SPA fallback as well. `/logo` is what Stalwart's login page
-renders. An account with a second factor cannot sign in at all on that deployment, because
-Stalwart accepts a second factor only over OAuth.
+rendered on 0.16. From 1.3 the login page loads `/ui-<hash>.js`, `/ui-<hash>.css` and
+`/ui-l10n-…`; without `/ui-` that script never arrives, the form submits as a plain GET, and
+OAuth stops on the login screen. An account with a second factor cannot sign in at all on that
+deployment, because Stalwart accepts a second factor only over OAuth.
 
 This is the same path set the project's own dev proxy and E2E mount server use
-(`apps/web/vite.config.ts`, `e2e/mount-server.mjs`), verified against Stalwart v0.16.11, and
-`scripts/deployment-doc.test.ts` fails if the two drift apart. If you do not want to proxy
+(`apps/web/vite.config.ts`, `e2e/mount-server.mjs`), verified against Stalwart v0.16.11 and
+v1.3.2, and `scripts/deployment-doc.test.ts` fails if the two drift apart. If you do not want to proxy
 Stalwart's OAuth flow, that is a legitimate choice — then set `auth: ["basic"]` in `config.json`
 so the password form is the primary and only offer, rather than leaving users a button that
 cannot work.

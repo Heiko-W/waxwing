@@ -1,0 +1,64 @@
+# Waxwing — scheduled compatibility against the latest published Stalwart.
+#
+# The pull-request CI pins two servers (1.3.2 and 0.16.27). A pin cannot see the release that
+# lands tomorrow, and Stalwart has changed wire formats without naming them (ADR-048). This
+# workflow is that missing look: once a week, and on demand, it runs the same `pnpm verify:e2e`
+# gate against `stalwartlabs/stalwart:latest`.
+#
+# It is NOT a pull-request job, and it is NOT a required check. `latest` can be broken, yanked
+# or mid-publish; a floating tag must not hold every merge. The run still FAILS when the suites
+# fail — a green badge on a skipped or swallowed error would hide the break this job exists to
+# show. Read a red scheduled run; do not wait for a pull request to reproduce it.
+#
+# `WAXWING_STALWART_TAG=latest` is the fixture switch. `verify:e2e` starts the `dev` compose
+# profile, so the `main` profile (`pnpm e2e:server:main`) is the same image for a manual run,
+# not a second path this workflow has to keep in sync.
+#
+# Action pins, `persist-credentials: false` and the concurrency block follow ci.yml.
+
+name: Stalwart compat
+
+on:
+  schedule:
+    # Monday 06:00 UTC — weekly, as ADR-003 deferred it. A daily run would spend a full E2E
+    # gate on a tag that usually has not moved.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: stalwart-compat
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-stalwart-latest:
+    name: e2e (Stalwart latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      WAXWING_STALWART_TAG: latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Record the Stalwart image under test
+        run: |
+          docker pull "stalwartlabs/stalwart:${WAXWING_STALWART_TAG}"
+          docker image inspect "stalwartlabs/stalwart:${WAXWING_STALWART_TAG}" \
+            --format 'tag={{index .RepoTags 0}} id={{.Id}} digest={{index .RepoDigests 0}}'
+      - run: pnpm verify:e2e
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-stalwart-latest
+          path: e2e/playwright-report/
+          retention-days: 7

@@ -2,10 +2,10 @@
  * JMAP Sharing (RFC 9670) against the live Stalwart fixture — M5.18.
  *
  * These exist because the unit tests cannot catch the thing that actually went wrong here. The
- * RFC defines a `name` filter for `Principal/query`; Stalwart answers it with an empty list and a
- * 200. A picker built on it would have shipped as a search box that finds nobody, with no error
- * anywhere to say why. The first test below is that measurement, written down so it stays true —
- * and so that the day Stalwart implements `name`, the change is visible rather than silent.
+ * RFC defines a `name` filter for `Principal/query`; Stalwart 0.16 and 1.0 answer a short name
+ * with an empty list and a 200. A picker built on it would have shipped as a search box that
+ * finds nobody, with no error anywhere to say why. From 1.1.1 `name` matches whole words, so
+ * the same query finds Bob — and the client still sends `text`, which both generations answer.
  *
  * The second reason is `shareWith` itself: the server normalises a partial grant into all six
  * rights. `sharing.ts` is built on that being true, and this is where it is checked against the
@@ -69,13 +69,27 @@ describe('M5.18 · finding someone to share with', () => {
     expect(responses.get<{ ids: string[] }>('p0').ids).toContain(bobPrincipalId)
   })
 
-  it('finds NOBODY by the RFC 9670 `name` filter — the measurement this client is built on', async () => {
-    // If this ever starts returning bob, Stalwart has implemented `name` and
-    // `principalSearchFilter` can be revisited. Until then it is why that function exists.
+  it('records the RFC 9670 `name` filter on both supported servers', async () => {
+    // 0.16 and 1.0: `name` is an exact address match, so a short name finds nobody.
+    // 1.1.1 and later: `name` matches whole words of the name, so `bob` finds Bob Baker.
+    // `text` of a full address is the generation probe — 0.16/1.0 never matched it, 1.1.1 does
+    // (measured on v1.3.2, 2026-12-23). The client keeps sending `text` either way: that is
+    // the filter 0.16.27 still answers for a short name.
     const responses = await client.call([
       [Methods.principalQuery.name, { accountId, filter: { name: 'bob' } }, 'p0'],
+      [Methods.principalQuery.name, { accountId, filter: { name: 'bob@waxwing.test' } }, 'p1'],
+      [Methods.principalQuery.name, { accountId, filter: { text: 'bob@waxwing.test' } }, 'p2'],
     ])
-    expect(responses.get<{ ids: string[] }>('p0').ids).toEqual([])
+    const nameShort = responses.get<{ ids: string[] }>('p0').ids
+    const nameAddress = responses.get<{ ids: string[] }>('p1').ids
+    const textAddress = responses.get<{ ids: string[] }>('p2').ids
+    expect(nameAddress).toContain(bobPrincipalId)
+    if (textAddress.includes(bobPrincipalId)) {
+      expect(nameShort).toContain(bobPrincipalId)
+    } else {
+      expect(textAddress).toEqual([])
+      expect(nameShort).toEqual([])
+    }
   })
 
   it('lists everyone for an empty query rather than nothing', async () => {

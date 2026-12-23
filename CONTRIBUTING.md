@@ -33,12 +33,13 @@ pnpm gate:fast      # the hermetic half only (also wired to .githooks/pre-push)
 `pnpm verify` is the inner loop and takes a couple of minutes. `pnpm gate` is what a change
 must pass before it is proposed; it takes about ten.
 
-Hosted CI runs on every pull request and every push to `main`, in two jobs that start together:
+Hosted CI runs on every pull request and every push to `main`, in jobs that start together:
 
 | Job | Runs | Takes |
 | --- | --- | --- |
 | `verify (typecheck, lint, tests, size)` | `pnpm verify` — the hermetic half | ~2 min |
-| `e2e (Stalwart fixture + Playwright)` | `pnpm verify:e2e` — Docker, the JMAP integration suites, seven Playwright suites (WebKit is one of them since B11) | ~9 min |
+| `e2e (Stalwart fixture + Playwright)` | `pnpm verify:e2e` — Docker, the JMAP integration suites, seven Playwright suites (WebKit is one of them since B11), default image Stalwart 1.3.2 | ~9 min |
+| `e2e (Stalwart 0.16.27)` | the same `pnpm verify:e2e` against `v0.16.27-alpine` | ~9 min |
 
 Both call the same pnpm scripts the local gate does, which is ADR-003's rule: a workflow that
 reimplements a script drifts from it. So there is nothing CI runs that you cannot run here, and
@@ -48,7 +49,8 @@ reimplements a script drifts from it. So there is nothing CI runs that you canno
 required yet, and that is a deliberate, temporary asymmetry: it touches Docker, a real mail
 server and a browser, so it is the job that flakes, and a required check that flakes teaches
 people to ignore it. Read it anyway. It is the job that catches what the unit tests
-structurally cannot.
+structurally cannot. The weekly `e2e (Stalwart latest)` run is separate: it is not on the
+pull request, and a red result there is the early warning that a new Stalwart broke something.
 
 ## Proposing a change
 

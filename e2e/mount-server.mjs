@@ -52,7 +52,7 @@ const DEFAULT_ROOT = DIST
  * meaningful if an attempt WOULD have succeeded at the transport layer, so the upgrade path has
  * to be genuinely forwarded here rather than quietly dropped.
  */
-const PROXY_PATHS = ['/jmap', '/.well-known', '/auth', '/login', '/api', '/logo']
+const PROXY_PATHS = ['/jmap', '/.well-known', '/auth', '/login', '/api', '/logo', '/ui-']
 
 const PROXY_TARGET = process.env.WAXWING_PROXY_TARGET ?? 'http://127.0.0.1:18080'
 
@@ -72,7 +72,13 @@ const MIME = {
 const mimeFor = (path) => MIME[path.slice(path.lastIndexOf('.'))] ?? 'application/octet-stream'
 
 const isProxied = (path) =>
-  PROXY_PATHS.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+  PROXY_PATHS.some(
+    (prefix) =>
+      path === prefix ||
+      path.startsWith(`${prefix}/`) ||
+      // `/ui-<hash>.js` is not `/ui-/…`; the trailing hyphen is the whole prefix.
+      (prefix.endsWith('-') && path.startsWith(prefix)),
+  )
 
 /**
  * Rewrite the mount prefix into `index.html`.

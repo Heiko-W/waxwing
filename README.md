@@ -123,8 +123,8 @@ The checkable list of what 1.0 still requires is [`docs/v1-checklist.md`](docs/v
 
 Every planned work package is done and the release gate is signed off: 6 071 unit tests, 20
 integration tests against a live Stalwart, and 261 end-to-end tests (two more skipped) across the
-**seven** Playwright suites the gate runs, on Stalwart 1.0; the CI runs the same suites against
-0.16.27 as well. Performance and accessibility are measured rather than asserted — the numbers are
+**seven** Playwright suites the gate runs, on Stalwart 1.3.2; the CI runs the same suites against
+0.16.27 as well. A weekly job runs them against `latest`. Performance and accessibility are measured rather than asserted — the numbers are
 in the [implementation plan](docs/implementation-plan.md).
 
 **v0.26.3 files a message sent as a group address in the group's Sent folder.** A member of a
@@ -515,13 +515,14 @@ Known gaps, stated plainly:
 
 - **No screen reader has been used on it by a person.** The accessibility work is automated and
   thorough; nobody has listened to it. See [`docs/accessibility.md`](docs/accessibility.md).
-- **Stalwart is the only server it has been tested against** — currently v1.0.0 and v0.16.27, with
-  the same suites green on both. JMAP is a standard and the client reads the session capabilities
-  rather than assuming, but "should work" is not "does work". Stalwart changes wire formats where its
-  release notes do not say so: the language spelling inside 0.16, and eight things between 0.16.27
-  and 1.0 ([ADR-048](docs/adr/048-stalwart-1-0-is-a-second-baseline.md)) — two of which stopped
-  sign-in and the Files screen outright. Check a new Stalwart version against the one tested here
-  before updating a server you depend on, and upgrade Waxwing **before** you migrate to 1.0.
+- **Stalwart is the only server it has been tested against** — currently v1.3.2 and v0.16.27, with
+  the same suites green on both. A weekly job also runs the suites against `latest`. JMAP is a
+  standard and the client reads the session capabilities rather than assuming, but "should work" is
+  not "does work". Stalwart changes wire formats where its release notes do not say so: the language
+  spelling inside 0.16, and eight things between 0.16.27 and 1.0
+  ([ADR-048](docs/adr/048-stalwart-1-0-is-a-second-baseline.md)) — two of which stopped sign-in and
+  the Files screen outright. Check a new Stalwart version against the one tested here before
+  updating a server you depend on, and upgrade Waxwing **before** you migrate to 1.0.
 - **Cached mail is not encrypted at rest** — a browser has nowhere to put a key. On someone
   else's machine, tick "Public or shared computer" at sign-in: the cache is then removed on
   sign-out, on closing the tab, and at the next start if the browser crashed first. The window

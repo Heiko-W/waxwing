@@ -23,13 +23,16 @@ const PROXY = DEMO || E2E
 const PROXY_TARGET = process.env.WAXWING_PROXY_TARGET ?? 'http://127.0.0.1:18080'
 
 // The exact set of paths Stalwart needs for the demo, verified empirically against
-// v0.16.11: JMAP (`/jmap`, incl. the `/jmap/ws` WebSocket), RFC 8414/OIDC discovery
-// (`/.well-known`), the OAuth token/register/introspect endpoints (`/auth`), the browser
-// login SPA (`/login`) with its POST target (`/api/auth`) and logo (`/logo`). None collide
-// with Vite's own dev paths (`/@vite`, `/@fs`, `/@id`, `/src`, `/node_modules`), so the HMR
-// client and module server keep working. Absolute session/OIDC URLs are made same-origin by
-// setting STALWART_PUBLIC_URL to the browser origin (see e2e/stalwart/docker-compose.yml),
-// so the browser only ever talks to this dev server — no CORS, no cross-origin loopback.
+// v0.16.11 and again against v1.3.2: JMAP (`/jmap`, incl. the `/jmap/ws` WebSocket), RFC
+// 8414/OIDC discovery (`/.well-known`), the OAuth token/register/introspect endpoints
+// (`/auth`), the browser login SPA (`/login`) with its POST target (`/api/auth`) and logo
+// (`/logo`). From 1.3 the login page loads hashed `/ui-<hash>.js`, `/ui-<hash>.css` and
+// `/ui-l10n-…` — without `/ui-` the script 404s, the form submits as a GET, and OAuth never
+// leaves the login screen (measured 2026-12-23). None collide with Vite's own dev paths
+// (`/@vite`, `/@fs`, `/@id`, `/src`, `/node_modules`), so the HMR client and module server
+// keep working. Absolute session/OIDC URLs are made same-origin by setting
+// STALWART_PUBLIC_URL to the browser origin (see e2e/stalwart/docker-compose.yml), so the
+// browser only ever talks to this dev server — no CORS, no cross-origin loopback.
 function demoProxy(target: string): Record<string, ProxyOptions> {
   const http: ProxyOptions = { target, changeOrigin: true }
   const ws: ProxyOptions = { target, changeOrigin: true, ws: true }
@@ -40,6 +43,7 @@ function demoProxy(target: string): Record<string, ProxyOptions> {
     '/login': http,
     '/api': http,
     '/logo': http,
+    '/ui-': http,
   }
 }
 

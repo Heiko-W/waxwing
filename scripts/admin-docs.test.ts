@@ -44,14 +44,14 @@ describe('docs/v1-checklist.md', () => {
     expect(CHECKLIST).not.toMatch(/Waxwing has no public Stalwart/)
   })
 
-  it('records D4, C4 and C5 as Done and keeps T3 Open until CI runs Stalwart 1.3.2', () => {
+  it('records D4, C4, C5 and T3 as Done now that CI runs Stalwart 1.3.2', () => {
     expect(CHECKLIST).toMatch(/\| D4 \|.*\| \*\*Done\*\* \|/)
     expect(CHECKLIST).toContain('e2e/tests/integrity.spec.ts')
     expect(CHECKLIST).toMatch(/\| C4 \|.*\| \*\*Done\*\* \|/)
     expect(CHECKLIST).toContain('DOMPurify 3.5.2')
     expect(CHECKLIST).toMatch(/\| C5 \|.*\| \*\*Done\*\* \|/)
     expect(CHECKLIST).toContain('Vite is 8.4.5')
-    expect(CHECKLIST).toMatch(/\| T3 \|.*\| \*\*Open\*\* \|/)
+    expect(CHECKLIST).toMatch(/\| T3 \|.*\| \*\*Done\*\* \|/)
     expect(CHECKLIST).toContain('v1.3.2')
   })
 })

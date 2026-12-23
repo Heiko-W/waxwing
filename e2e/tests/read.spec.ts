@@ -317,9 +317,10 @@ test.describe('M1.9 read suite', () => {
     await expect(page.getByText('Signed-in apps', { exact: true })).toBeVisible({
       timeout: SYNC_BUDGET_MS,
     })
-    // The grant this very sign-in made. The fixture registers the app as first-party, so it is
-    // "full access" — and that also proves the token carried the self-service registry at all.
-    await expect(page.getByText('Full access to your account').first()).toBeVisible()
+    // The grant this very sign-in made. Seeing the list at all proves the token carried the
+    // self-service registry. 1.0.0 marked the fixture client first-party ("Full access"); from
+    // 1.0.3 a registered client is scoped, so the row names the scopes instead.
+    await expect(page.getByRole('button', { name: 'Sign out Waxwing e2e' }).first()).toBeVisible()
     const before = await signedInApps()
     expect(before).toBeGreaterThan(0)
 

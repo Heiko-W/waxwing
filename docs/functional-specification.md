@@ -686,12 +686,14 @@ Settings that traditionally require webmail-server plugins come free with Stalwa
 - **NFR-COMPAT-01 (Must)** — Evergreen: last 2 major versions of Chrome/Edge/Firefox,
   Safari ≥ 17 (macOS/iOS). PWA install paths documented per platform (iOS quirks
   included: Web Push requires the app to be added to the home screen).
-- **NFR-COMPAT-02 (Must)** — **Server baseline: Stalwart v1.0 and v0.16.27** — development
+- **NFR-COMPAT-02 (Must)** — **Server baseline: Stalwart v1.3.2 and v0.16.27** — development
   and CI test against both, and the same suites are green on each. (Written against v0.16.x
   as "current stable at spec time", with the clause that v1.0 would raise the baseline if it
-  shipped changes Waxwing needs. It did — eight of them — and it is a second baseline rather
-  than a replacement because migrating a production Stalwart from 0.16 is a one-way data copy
-  that the operator must be free to schedule. [ADR-048](adr/048-stalwart-1-0-is-a-second-baseline.md).)
+  shipped changes Waxwing needs. It did — eight of them — and 0.16 remains supported because
+  migrating a production Stalwart from 0.16 is a one-way data copy the operator must be free
+  to schedule. [ADR-048](adr/048-stalwart-1-0-is-a-second-baseline.md). The 1.x pin follows
+  current stable, now 1.3.2; `latest` is a scheduled compatibility run, not a pull-request
+  gate. [ADR-051](adr/051-stalwart-1-3-is-the-current-baseline.md).)
   Other JMAP servers per FR-SRV-01/02 (best effort).
 
 ### 8.5 NFR-QUAL — Quality
@@ -763,6 +765,5 @@ Resolved 2026-07-05 (project owner):
 2. **Undo send: user-configurable delay** (off / 5 / 15 / 30 s), default 15 s; hoster
    sets only the default via `config.json` → FR-CMP-08.
 3. **Sieve editor moved to V1.x** (visual builder and raw editor) → FR-SIEVE-01/02, §10.
-4. **Server baseline: Stalwart v0.16** — the current stable line is what we can test
-   against today. If the v1.0 jump (expected ~Oct 2026) brings changes we need, the
-   baseline is raised to v1.0 → NFR-COMPAT-02.
+4. **Server baseline: Stalwart v1.3.2 and v0.16.27** — current stable 1.3.x, plus 0.16.27
+   for as long as that migration is still promised → NFR-COMPAT-02.

@@ -396,6 +396,27 @@ describe('AuthController — the client a server will accept (Stalwart 1.0)', ()
     ])
   })
 
+  it('asks for the Stalwart security and settings scopes when the server lists them', async () => {
+    const t = setup({
+      ...DISCOVERY_V1,
+      scopes_supported: [
+        ...DISCOVERY_V1.scopes_supported,
+        'urn:stalwart:oauth:scope:security',
+        'urn:stalwart:oauth:scope:settings',
+        'urn:stalwart:oauth:scope:full',
+      ],
+    })
+    await t.controller.startLogin({ method: 'oauth' })
+    expect(t.authUrl().searchParams.get('scope')?.split(' ')).toEqual([
+      ...DEFAULT_SCOPES,
+      'urn:ietf:params:oauth:scope:contacts',
+      'urn:ietf:params:oauth:scope:calendars',
+      'urn:ietf:params:oauth:scope:files',
+      'urn:stalwart:oauth:scope:security',
+      'urn:stalwart:oauth:scope:settings',
+    ])
+  })
+
   it('still sends `waxwing` and the base URL to a server that has no client documents (0.16)', async () => {
     const t = setup(DISCOVERY)
     await t.controller.startLogin({ method: 'oauth' })

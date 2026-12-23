@@ -11,9 +11,9 @@ This playbook was checked on 2026-12-23 against live servers:
 | Stalwart 1.3.2 | `stalwartlabs/stalwart:v1.3.2-alpine` | the same sequence; same results |
 | Stalwart 0.16.27 | `stalwartlabs/stalwart:v0.16.27-alpine` | the same sequence, with the 0.16 field names |
 
-Waxwing's CI still gates mail on 1.0.0 and 0.16.27. 1.3.2 is the current Stalwart
-release; the Application path matched 1.0.0, and the mail suites have not been
-re-gated on 1.3.2 yet ([`docs/v1-checklist.md`](v1-checklist.md) T3).
+Waxwing's CI gates mail on 1.3.2 and 0.16.27. 1.3.2 is the current Stalwart
+release; the Application path matched 1.0.0, and the mail suites are green on
+1.3.2 ([`docs/v1-checklist.md`](v1-checklist.md) T3, ADR-051).
 
 Replace `mail.example.com`, `admin:PASSWORD`, and the version strings. The current
 release when this was written is **v0.26.3**. Use the version you are installing.
