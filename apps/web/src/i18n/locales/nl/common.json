@@ -1364,6 +1364,7 @@
     "sendNoSentMailbox": "Geen map Verzonden — verzenden kan nog niet",
     "sendUnavailable": "Nog niet klaar om te verzenden — probeer het zo dadelijk opnieuw",
     "sendQueueFailed": "Kon het bericht niet in de wachtrij zetten — mogelijk is de opslag vol. Uw concept blijft bewaard",
+    "sendBodyIncomplete": "Het concept kon niet volledig worden geladen — verzenden is geblokkeerd zodat het origineel niet wordt overschreven",
     "sendWaitUploads": "Wacht tot de uploads klaar zijn",
     "sendTooLarge": "De bijlagen zijn te groot om te verzenden",
     "sendFixRecipients": "Corrigeer het gemarkeerde ontvangeradres",

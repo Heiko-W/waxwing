@@ -3,6 +3,7 @@ import type { DraftRow, EmailRow, SerializedDraft } from '../sync'
 import { cleanOutgoingHtml } from './clean-html'
 import type { DraftWindow } from './composer-store'
 import {
+  composerBodyFromServer,
   deserializeDraft,
   isEmptyDraft,
   serializeDraft,
@@ -33,6 +34,8 @@ function draftWindow(over: Partial<DraftWindow> = {}): DraftWindow {
     sourceFlag: undefined,
     sendOptions: DEFAULT_SEND_OPTIONS,
     dirty: false,
+    preserveOpenedContent: false,
+    bodyIncomplete: false,
     createdAt: 0,
     ...over,
   }
@@ -293,6 +296,77 @@ describe('toDraftInit', () => {
     expect(init.body).toBe('<p>body</p>')
     expect(init.inReplyTo).toEqual(['<m1>'])
     expect(init.references).toEqual(['<m0>'])
-    expect(init.bcc).toBeUndefined()
+    expect(init.bcc).toEqual([])
+    expect(init.preserveOpenedContent).toBe(true)
+  })
+
+  it('keeps bcc, attachments and the original From when those extras are supplied', () => {
+    const email = {
+      from: [{ name: 'Bot', email: 'bot@x.test' }],
+      to: [{ name: 'A', email: 'a@x.test' }],
+      cc: [],
+      subject: 'Hi',
+      inReplyTo: null,
+      references: null,
+    } as unknown as EmailRow
+    const init = toDraftInit(email, '<div>plain</div>', {
+      bcc: [{ name: null, email: 'bcc@x.test' }],
+      attachments: [{ blobId: 'b1', name: 'a.pdf', type: 'application/pdf', size: 3, cid: null }],
+      fromIdentityId: 'id-bot',
+      plainText: true,
+    })
+    expect(init.bcc).toEqual([{ name: null, email: 'bcc@x.test' }])
+    expect(init.attachments).toHaveLength(1)
+    expect(init.fromIdentityHint).toBe('bot@x.test')
+    expect(init.fromIdentityId).toBe('id-bot')
+    expect(init.plainText).toBe(true)
+  })
+})
+
+describe('composerBodyFromServer', () => {
+  const textPart = {
+    partId: '0',
+    blobId: 'B',
+    type: 'text/plain',
+    size: 30,
+    name: null,
+    disposition: null,
+    cid: null,
+    charset: 'utf-8',
+    headers: [],
+    language: null,
+    location: null,
+    subParts: null,
+  }
+  const textBody = {
+    textBody: [textPart],
+    htmlBody: [textPart],
+    attachments: [],
+    bodyStructure: textPart,
+  }
+
+  it('converts a text/plain-only body into editor HTML and marks it complete', () => {
+    const seeded = composerBodyFromServer({
+      ...textBody,
+      bodyValues: {
+        '0': { value: 'Hallo Herr Drewer\nZeile 2', isEncodingProblem: false, isTruncated: false },
+      },
+    })
+    expect(seeded.plainText).toBe(true)
+    expect(seeded.complete).toBe(true)
+    expect(seeded.body).toContain('Hallo Herr Drewer')
+    expect(seeded.body).toContain('Zeile 2')
+  })
+
+  it('treats a missing or truncated body as incomplete', () => {
+    expect(composerBodyFromServer(undefined).complete).toBe(false)
+    expect(
+      composerBodyFromServer({
+        ...textBody,
+        bodyValues: {
+          '0': { value: 'cut', isEncodingProblem: false, isTruncated: true },
+        },
+      }).complete,
+    ).toBe(false)
   })
 })

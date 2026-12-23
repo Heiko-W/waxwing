@@ -229,7 +229,9 @@ export function ComposerWindow({
                 ? 'compose.sendUnavailable'
                 : result.reason === 'queueFailed'
                   ? 'compose.sendQueueFailed'
-                  : 'compose.sendNoRecipients'
+                  : result.reason === 'bodyIncomplete'
+                    ? 'compose.sendBodyIncomplete'
+                    : 'compose.sendNoRecipients'
         // Sticky for the one failure the user cannot fix by clicking again: a full disk needs a
         // decision from them, and a toast that has faded by the time they look up is no message.
         toast({

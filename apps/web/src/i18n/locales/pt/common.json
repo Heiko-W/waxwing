@@ -1381,6 +1381,7 @@
     "sendNoSentMailbox": "Não há pasta Enviados — ainda não é possível enviar",
     "sendUnavailable": "Ainda não está pronto para enviar — tente novamente daqui a instantes",
     "sendQueueFailed": "Não foi possível colocar a mensagem na fila — o armazenamento pode estar cheio. O rascunho está guardado",
+    "sendBodyIncomplete": "O rascunho não pôde ser carregado por completo — o envio está bloqueado para não substituir o original",
     "sendWaitUploads": "Aguarde que os carregamentos terminem",
     "sendTooLarge": "Os anexos são demasiado grandes para enviar",
     "sendFixRecipients": "Corrija o endereço de destinatário assinalado",

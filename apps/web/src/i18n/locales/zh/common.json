@@ -1347,6 +1347,7 @@
     "sendNoSentMailbox": "没有“已发送”文件夹——暂时无法发送",
     "sendUnavailable": "尚未准备好发送——请稍候重试",
     "sendQueueFailed": "无法将邮件加入队列——设备存储空间可能已满。草稿已保留",
+    "sendBodyIncomplete": "未能完整加载草稿——已阻止发送，以免覆盖原文",
     "sendWaitUploads": "请等待上传完成",
     "sendTooLarge": "附件太大，无法发送",
     "sendFixRecipients": "请修正高亮标出的收件人地址",

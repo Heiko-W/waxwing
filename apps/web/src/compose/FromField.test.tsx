@@ -108,6 +108,26 @@ describe('FromField', () => {
     expect(store().drafts.get(id)?.dirty).toBe(true)
   })
 
+  it('does not inject a signature into a draft opened from Drafts', async () => {
+    await putIdentities(db, 'a', [
+      identity({
+        id: 'only',
+        name: 'Solo',
+        email: 'solo@x.test',
+        htmlSignature: '<div>Solo Sig</div>',
+      }),
+    ])
+    const id = store().openDraft({
+      body: '<div>Original text</div>',
+      preserveOpenedContent: true,
+    })
+    renderFrom(id, db)
+    await waitFor(() => expect(store().drafts.get(id)?.fromIdentityId).toBe('only'))
+    expect(store().drafts.get(id)?.body).toBe('<div>Original text</div>')
+    expect(store().drafts.get(id)?.body).not.toContain('Solo Sig')
+    expect(store().drafts.get(id)?.dirty).toBe(false)
+  })
+
   it('seeds the signature but shows no selector for a single identity', async () => {
     await putIdentities(db, 'a', [
       identity({

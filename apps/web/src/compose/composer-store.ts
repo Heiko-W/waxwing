@@ -79,6 +79,16 @@ export interface DraftWindow {
   sendOptions: SendOptions
   /** True once the reader edited body/subject — drives the close-guard stub. */
   dirty: boolean
+  /**
+   * Opened from an existing Drafts message (local copy or server). Auto-setting From must not
+   * inject a signature into a body another client already stored.
+   */
+  preserveOpenedContent: boolean
+  /**
+   * The server body could not be loaded in full (missing, truncated, or fetch failed). While this
+   * is set, autosave/close/send must never overwrite or destroy the server draft.
+   */
+  bodyIncomplete: boolean
   readonly createdAt: number
 }
 
@@ -104,6 +114,8 @@ export interface OpenDraftInit {
   readonly sourceEmailId?: string | undefined
   readonly sourceFlag?: SourceFlag | undefined
   readonly sendOptions?: SendOptions
+  readonly preserveOpenedContent?: boolean
+  readonly bodyIncomplete?: boolean
 }
 
 export interface ComposerState {
@@ -198,6 +210,8 @@ export const useComposerStore = create<ComposerStore>()((set, get) => ({
       sourceFlag: init?.sourceFlag,
       sendOptions: init?.sendOptions ?? DEFAULT_SEND_OPTIONS,
       dirty: false,
+      preserveOpenedContent: init?.preserveOpenedContent === true,
+      bodyIncomplete: init?.bodyIncomplete === true,
       createdAt: Date.now(),
     })
     set({ drafts: next, focusedId: id })

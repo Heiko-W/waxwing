@@ -1364,6 +1364,7 @@
     "sendNoSentMailbox": "Gönderilenler klasörü yok — henüz gönderilemiyor",
     "sendUnavailable": "Henüz gönderime hazır değil — birazdan yeniden deneyin",
     "sendQueueFailed": "İleti kuyruğa alınamadı — depolama alanı dolmuş olabilir. Taslağınız korundu",
+    "sendBodyIncomplete": "Taslak tam olarak yüklenemedi — özgün iletinin üzerine yazılmaması için gönderme engellendi",
     "sendWaitUploads": "Yüklemelerin bitmesini bekleyin",
     "sendTooLarge": "Ekler göndermek için çok büyük",
     "sendFixRecipients": "Vurgulanan alıcı adresini düzeltin",
