@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Waxwing — every local reference in the project site resolves inside the published directory.
 //
-// `.github/workflows/pages.yml` uploads `docs/site/` and NOTHING else. So a reference that points
+// `.github/workflows/pages.yml` uploads the assembled site (docs/site/ plus the live demo under
+// `demo/`). A reference that points
 // above it — `../screenshots/reading.png`, `../../assets/logo/…` — works in a local preview, works
 // in the GitHub file viewer, and 404s on the deployed site. docs/site/README.md has warned about
 // this in prose since the site was written; this is the same rule, checked.
@@ -17,8 +18,10 @@ import { fileURLToPath } from 'node:url'
 
 const SITE = fileURLToPath(new URL('../docs/site/', import.meta.url))
 const PAGE = `${SITE}index.html`
+const NOT_FOUND = `${SITE}404.html`
 
 const html = readFileSync(PAGE, 'utf8')
+const notFound = readFileSync(NOT_FOUND, 'utf8')
 
 /** src="…", href="…" and every candidate inside a srcset="…". */
 function references(source) {
@@ -47,8 +50,23 @@ for (const reference of references(html)) {
     )
     continue
   }
+  // The live demo is assembled at publish time (`pnpm build:demo` → `/demo/`), so the
+  // directory is not in the committed site tree. The link is still required to stay inside it.
+  if (reference === 'demo/' || reference.startsWith('demo/')) continue
   const path = `${SITE}${reference.split(/[?#]/)[0]}`
   if (!existsSync(path)) problems.push(`${reference} — no such file in docs/site/`)
+}
+
+// GitHub Pages serves 404.html for a missing demo deep link. A relative script src
+// resolves against that deep path and never loads, so the fallback must be inline
+// (this page has no CSP) or otherwise independent of path depth.
+if (/<script\b[^>]*\bsrc\s*=/i.test(notFound)) {
+  problems.push(
+    '404.html loads an external script; a relative src breaks on a deep demo path — inline the fallback',
+  )
+}
+if (!notFound.includes('waxwing-demo-path') || !notFound.includes('/demo/')) {
+  problems.push('404.html is missing the live-demo SPA fallback')
 }
 
 if (problems.length > 0) {

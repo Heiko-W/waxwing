@@ -2267,5 +2267,8 @@
       "title": "Udostępnione mi",
       "open": "Otwórz pliki udostępnione przez {{name}}"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — przykładowa skrzynka dla {{user}}. To nie jest prawdziwa skrzynka. Zmiany zostają w tej przeglądarce i znikają po odświeżeniu. Zaloguj się tą nazwą i dowolnym hasłem."
   }
 }

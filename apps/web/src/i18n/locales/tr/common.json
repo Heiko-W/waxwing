@@ -2189,5 +2189,8 @@
       "title": "Benimle paylaşılanlar",
       "open": "{{name}} kişisinin sizinle paylaştığı dosyaları aç"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — {{user}} için örnek posta kutusu. Bu gerçek bir kutu değil. Değişiklikler bu tarayıcıda kalır ve yenileyince silinir. Bu kullanıcı adı ve herhangi bir parolayla oturum açın."
   }
 }

@@ -109,6 +109,13 @@ trade-off of the cross-origin one — are in the **[deployment guide](docs/deplo
   Nederlands, Polski, Português, Türkçe, Русский, Українська, 中文, 日本語. Only the first two
   have been read by a native speaker — [see below](#the-translations-need-you)
 
+## Try it
+
+The project site hosts a [live demo](https://heiko-w.github.io/waxwing/demo/) of the real app.
+It runs entirely in the browser on sample mail recorded from the Stalwart test server. There is
+no public mailbox and no extra server. Locally: `pnpm build:demo && pnpm preview:demo`. Refresh
+the recording with `pnpm e2e:server && pnpm demo:record`.
+
 ## Status
 
 **v0.26.3 — feature-complete, and deliberately not 1.0 yet.**
@@ -616,7 +623,7 @@ Common scripts, run from the repo root:
 | `pnpm test` | Unit/component tests (Vitest) |
 | `pnpm build` | Build all packages |
 | `pnpm size` | Build `apps/web` and check it against the `size-limit` budget (≤ 300 KB gz initial JS) |
-| `pnpm verify` | **Run before committing** — the fast gate, in this order: `check:node` → `build:libs` → `typecheck` → `lint` → `test` → `size` → `check:dist` → `check:site` → `check:actions` → `check:nul` (no Docker/browser) |
+| `pnpm verify` | **Run before committing** — the fast gate, in this order: `check:node` → `build:libs` → `typecheck` → `lint` → `test` → `size` → `check:dist` → `build:demo` → `check:site` → `check:actions` → `check:nul` (no Docker/browser) |
 | `pnpm verify:e2e` | The E2E gate (needs Docker): install chromium, bring the Stalwart fixture up + smoke, run Playwright, always tear down |
 | `pnpm verify:all` | `pnpm verify` then `pnpm verify:e2e` |
 | `pnpm gate` | **The local pipeline** — preflight (pins the Node major) → `verify` → the `@waxwing/jmap` integration suites against a live fixture → the E2E suites, with a per-stage summary |
@@ -625,6 +632,9 @@ Common scripts, run from the repo root:
 | `pnpm e2e:server:down` | Stop it and wipe its ephemeral data |
 | `pnpm demo` | Dev-only raw end-to-end demo: Stalwart fixture + seeded mail + a throwaway login/read UI at `http://localhost:5173` (Docker) |
 | `pnpm demo --lan` | Same, served on your LAN IP so another machine can open it (Basic sign-in only — see below) |
+| `pnpm demo:record` | Record the live-demo mailbox from the Stalwart fixture into `apps/web/src/live-demo/fixture.json` |
+| `pnpm build:demo` | Build the static live demo (`apps/web/dist-demo/`) — the real app, JMAP answered in the browser |
+| `pnpm preview:demo` | Serve that build at `http://127.0.0.1:4179/` |
 
 **Before committing, run `pnpm verify`** (and `pnpm verify:e2e` when you have Docker). These
 scripts are the pre-merge gate: typecheck, Biome, tests, build, the `size-limit` budget, the

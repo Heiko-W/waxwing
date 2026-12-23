@@ -2196,5 +2196,8 @@
       "title": "Met mij gedeeld",
       "open": "De bestanden openen die {{name}} met je heeft gedeeld"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — voorbeeldpostvak voor {{user}}. Dit is geen echte inbox. Wijzigingen blijven in deze browser en verdwijnen na herladen. Meld u aan met die gebruikersnaam en een willekeurig wachtwoord."
   }
 }

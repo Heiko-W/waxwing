@@ -16,6 +16,8 @@ interface ImportMetaEnv {
   readonly VITE_WAXWING_DEMO_PASS?: string
   /** Overrides the demo's default server origin (default: window.location.origin). */
   readonly VITE_WAXWING_DEMO_SERVER?: string
+  /** `'1'` in the GitHub Pages live-demo build, which ships no service worker. */
+  readonly VITE_WAXWING_LIVE_DEMO?: string
 }
 
 interface ImportMeta {

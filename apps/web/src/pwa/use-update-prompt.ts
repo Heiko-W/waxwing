@@ -74,8 +74,12 @@ export function useUpdatePrompt(deps: UpdatePromptDeps = {}): void {
   useEffect(() => {
     // In dev there is no service worker at all (devOptions.enabled = false), so registering one
     // would 404. `import.meta.env.PROD` is a build-time literal, the same guard main.tsx uses.
+    // The live-demo build is also production, but it ships no `sw.js` — registering would 404.
     const registerFn: RegisterFn | null =
-      register ?? (import.meta.env.PROD ? registerServiceWorker : null)
+      register ??
+      (import.meta.env.PROD && import.meta.env.VITE_WAXWING_LIVE_DEMO !== '1'
+        ? registerServiceWorker
+        : null)
     if (registerFn === null) return
 
     let disposed = false

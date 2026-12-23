@@ -6,6 +6,7 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+apps/web/dist-demo/
 
 # Test / coverage artifacts
 coverage/

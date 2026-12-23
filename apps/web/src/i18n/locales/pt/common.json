@@ -2235,5 +2235,8 @@
       "title": "Partilhados comigo",
       "open": "Abrir os ficheiros que {{name}} partilhou consigo"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — caixa de exemplo para {{user}}. Não é uma caixa real. As alterações ficam neste navegador e desaparecem ao recarregar. Entre com esse utilizador e qualquer palavra-passe."
   }
 }

@@ -2234,5 +2234,8 @@
       "title": "Compartido conmigo",
       "open": "Abrir los archivos que {{name}} ha compartido con usted"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo: buzón de ejemplo para {{user}}. No es un buzón real. Los cambios se quedan en este navegador y desaparecen al recargar. Inicie sesión con ese usuario y cualquier contraseña."
   }
 }

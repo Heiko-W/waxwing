@@ -2267,5 +2267,8 @@
       "title": "Sdíleno se mnou",
       "open": "Otevřít soubory, které s vámi sdílí {{name}}"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — ukázková schránka pro {{user}}. Není to skutečná schránka. Změny zůstanou v tomto prohlížeči a po obnovení zmizí. Přihlaste se tímto jménem a libovolným heslem."
   }
 }

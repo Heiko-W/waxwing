@@ -2189,5 +2189,8 @@
       "title": "Für mich freigegeben",
       "open": "Von {{name}} freigegebene Dateien öffnen"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — Beispielpostfach für {{user}}. Das ist kein echtes Postfach. Änderungen bleiben in diesem Browser und sind nach dem Neuladen weg. Melden Sie sich mit diesem Benutzernamen und einem beliebigen Passwort an."
   }
 }

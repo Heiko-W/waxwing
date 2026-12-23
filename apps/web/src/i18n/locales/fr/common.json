@@ -2235,5 +2235,8 @@
       "title": "Partagés avec moi",
       "open": "Ouvrir les fichiers que {{name}} a partagés avec vous"
     }
+  },
+  "liveDemo": {
+    "banner": "Démo — boîte d’exemple pour {{user}}. Ce n’est pas une vraie boîte. Les modifications restent dans ce navigateur et disparaissent au rechargement. Connectez-vous avec cet identifiant et n’importe quel mot de passe."
   }
 }

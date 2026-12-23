@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Waxwing</title>
+    <!--
+      GitHub Pages serves this file for every missing path, including a demo deep link
+      such as /waxwing/demo/mail/a. A relative script URL would then resolve under that
+      deep path and 404. This page has no CSP, so the fallback is inline and runs at any
+      path depth.
+    -->
+    <script>
+      ;(() => {
+        const path = location.pathname
+        const marker = '/demo/'
+        const at = path.indexOf(marker)
+        if (at === -1) return
+        const rest = path.slice(at + marker.length)
+        sessionStorage.setItem('waxwing-demo-path', `/${rest}${location.search}${location.hash}`)
+        location.replace(path.slice(0, at + marker.length))
+      })()
+    </script>
+  </head>
+  <body>
+    <p>Page not found. <a href="./">Back to the project page</a>.</p>
+  </body>
+</html>

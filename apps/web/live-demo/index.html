@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Relative base so the same static files work at `/`, at `/demo/`, and on GitHub Pages
+      under `/waxwing/demo/`. `src/live-demo/main.ts` rewrites this to the absolute directory
+      before the router mounts, because the router reads the attribute, not `document.baseURI`.
+    -->
+    <base href="./" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self' https: wss:; frame-src 'self' blob:"
+    />
+    <link rel="icon" type="image/svg+xml" href="branding/favicon.svg" />
+    <link rel="apple-touch-icon" href="branding/apple-touch-icon-180.png" />
+    <link rel="manifest" href="manifest.json" />
+    <title>Waxwing demo</title>
+  </head>
+  <body>
+    <div id="root">
+      <div style="font: 16px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 12vh auto; padding: 0 1.5rem">
+        <h1 style="font-size: 1.25rem; margin: 0 0 0.5rem">Loading…</h1>
+        <p style="margin: 0">
+          If this message stays on screen, the app could not be loaded. Reload the page; if that does
+          not help, contact whoever runs this server.
+        </p>
+      </div>
+    </div>
+    <script type="module" src="/src/live-demo/main.ts"></script>
+  </body>
+</html>

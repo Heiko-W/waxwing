@@ -9,11 +9,11 @@
 # alternative (Jekyll, Docusaurus, VitePress) buys navigation and search for a site with four
 # sections, in exchange for a build toolchain that has to be kept alive.
 #
-# It does NOT publish a live demo. A demo needs a mail server, and the only honest ones are
-# either a real account (which nobody should hand to a demo) or a fake JMAP backend — which
-# would be a second implementation of the server, maintained forever, that gradually stops
-# resembling any real one. Decision log #1 also rules out paid domains, so this lives at
-# github.io.
+# It publishes `docs/site/` and, under `/demo/`, a static build of the real app whose JMAP
+# traffic never leaves the visitor's browser (ADR-050). The sample mailbox is a recording
+# from the Stalwart test fixture, refreshed with `pnpm demo:record`. There is still no
+# public mail server and no Waxwing process. Decision log #1 also rules out paid domains,
+# so this lives at github.io.
 #
 # The `uses:` lines are 40-hex commit pins, not `@v4` tags, for the reason spelled out at the top
 # of release.yml: a tag is a mutable pointer and moving one is a supply-chain primitive. Here the
@@ -26,7 +26,13 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ['docs/site/**', '.github/workflows/pages.yml']
+    paths:
+      - 'docs/site/**'
+      - '.github/workflows/pages.yml'
+      - 'apps/web/**'
+      - 'packages/**'
+      - 'scripts/build-live-demo.mjs'
+      - 'scripts/record-live-demo.mjs'
   workflow_dispatch:
 
 permissions:
@@ -48,9 +54,22 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:demo
+      - name: Assemble the project site and the live demo
+        run: |
+          mkdir -p /tmp/waxwing-pages
+          cp -a docs/site/. /tmp/waxwing-pages/
+          mkdir -p /tmp/waxwing-pages/demo
+          cp -a apps/web/dist-demo/. /tmp/waxwing-pages/demo/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: docs/site
+          path: /tmp/waxwing-pages
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
