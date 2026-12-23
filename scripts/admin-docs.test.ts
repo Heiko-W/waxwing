@@ -35,6 +35,14 @@ describe('docs/v1-checklist.md', () => {
   it('is linked from the README status section', () => {
     expect(README).toContain('docs/v1-checklist.md')
   })
+
+  it('does not exclude the browser live demo for lack of a public Stalwart', () => {
+    expect(CHECKLIST).toContain('| O3 |')
+    expect(CHECKLIST).toContain('#113')
+    expect(CHECKLIST).toMatch(/Not a 1\.0 gate/)
+    expect(CHECKLIST).not.toMatch(/Accepted\*\* as out of scope/)
+    expect(CHECKLIST).not.toMatch(/Waxwing has no public Stalwart/)
+  })
 })
 
 describe('docs/stalwart-admin-playbook.md', () => {

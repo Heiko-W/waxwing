@@ -19,6 +19,7 @@ Each row names how to check it. A row without a check is not on this list.
 | **Done** | True of v0.26.3, with the evidence named in the row. |
 | **Open** | Not yet true, or not yet re-checked after a change that could have broken it. |
 | **Accepted** | A stated limit of a static browser client. 1.0 does not wait on closing it. The limit stays documented. |
+| **Not a 1.0 gate** | In scope, and not required to tag 1.0. |
 
 ## Stability
 
@@ -67,14 +68,15 @@ Each row names how to check it. A row without a check is not on this list.
 | --- | --- | --- | --- |
 | O1 | Deployment docs describe the actual Stalwart 1.x Application update path: default interval 90 days, no background poll, `UpdateApps` forces a fetch, Stalwart does not verify the zip. | **Done** | This change; probe notes in the playbook. |
 | O2 | Known product limits stay in the README: no human screen-reader pass; twelve machine-translated languages unread; PGP/S/MIME recognised and not verified. | **Accepted** | README "Known gaps"; [`docs/accessibility.md`](accessibility.md). A human screen-reader pass is still the largest accessibility gap; 1.0 may ship with it named, as G3 did, if the owner repeats that decision against this list. |
-| O3 | There is a public live demo. | **Accepted** as out of scope | A demo needs a mail server. Waxwing has no public Stalwart, and a fake JMAP backend would be a second server. Local demo: `pnpm demo`. The project site publishes screenshots, not a mailbox. |
+| O3 | A public live demo in the browser, with no Waxwing server. | **Not a 1.0 gate** | Owner decision 2026-12-23: the demo is in scope. It is built in [#113](https://github.com/Heiko-W/waxwing/pull/113) from a recording of the Stalwart fixture; JMAP is answered in the browser. Tagging 1.0 does not wait on it. The lack of a public Stalwart is no longer a reason to exclude it. Local fixture demo remains `pnpm demo`. |
 
 ## What 1.0 is not waiting on
 
 - A version bump in this change.
 - Publishing `@waxwing/jmap` or `@waxwing/jscontact` to npm (D1 is still unconfirmed; both stay `private`).
 - Closing every accepted limit in [`SECURITY.md`](../SECURITY.md).
-- A public hosted mailbox.
+- The browser live demo ([#113](https://github.com/Heiko-W/waxwing/pull/113)). It is in scope and is not a 1.0 gate.
+- A real public mailbox on a hosted mail server.
 
 ## Sign-off
 
