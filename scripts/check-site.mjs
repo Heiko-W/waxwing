@@ -18,8 +18,10 @@ import { fileURLToPath } from 'node:url'
 
 const SITE = fileURLToPath(new URL('../docs/site/', import.meta.url))
 const PAGE = `${SITE}index.html`
+const NOT_FOUND = `${SITE}404.html`
 
 const html = readFileSync(PAGE, 'utf8')
+const notFound = readFileSync(NOT_FOUND, 'utf8')
 
 /** src="…", href="…" and every candidate inside a srcset="…". */
 function references(source) {
@@ -53,6 +55,18 @@ for (const reference of references(html)) {
   if (reference === 'demo/' || reference.startsWith('demo/')) continue
   const path = `${SITE}${reference.split(/[?#]/)[0]}`
   if (!existsSync(path)) problems.push(`${reference} — no such file in docs/site/`)
+}
+
+// GitHub Pages serves 404.html for a missing demo deep link. A relative script src
+// resolves against that deep path and never loads, so the fallback must be inline
+// (this page has no CSP) or otherwise independent of path depth.
+if (/<script\b[^>]*\bsrc\s*=/i.test(notFound)) {
+  problems.push(
+    '404.html loads an external script; a relative src breaks on a deep demo path — inline the fallback',
+  )
+}
+if (!notFound.includes('waxwing-demo-path') || !notFound.includes('/demo/')) {
+  problems.push('404.html is missing the live-demo SPA fallback')
 }
 
 if (problems.length > 0) {

@@ -16,3 +16,5 @@ than it saves. Preview it with any static server, e.g. `python3 -m http.server -
 The live demo is **not** stored in this directory. `.github/workflows/pages.yml` builds it with
 `pnpm build:demo` and publishes it at `/demo/`. Locally: `pnpm build:demo && pnpm preview:demo`.
 The sample mailbox is recorded from the Stalwart fixture (`pnpm e2e:server && pnpm demo:record`).
+GitHub Pages has no SPA rewrite: `404.html` carries an inline fallback so a reload of
+`/demo/mail/…` returns to the demo shell.

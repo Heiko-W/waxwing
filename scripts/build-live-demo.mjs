@@ -6,7 +6,7 @@
 // Output: apps/web/dist-demo/  — open with `pnpm preview:demo`.
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -69,5 +69,12 @@ writeFileSync(resolve(OUT, 'config.json'), `${JSON.stringify(config, null, 2)}\n
 
 mkdirSync(resolve(OUT, 'branding'), { recursive: true })
 cpSync(resolve(WEB, 'public/branding'), resolve(OUT, 'branding'), { recursive: true })
+
+if (existsSync(resolve(OUT, 'sw.js'))) {
+  console.error(
+    '[build-live-demo] dist-demo/sw.js must not ship — the live demo registers no worker',
+  )
+  process.exit(1)
+}
 
 console.log(`[build-live-demo] wrote ${OUT}`)

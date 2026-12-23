@@ -683,7 +683,12 @@ describe('outbox contacts — enqueue helpers', () => {
       error: () => {},
     })
     // Let the first (empty) answer land, then count only what the dispatch causes.
-    await new Promise((resolve) => setTimeout(resolve, 20))
+    // A fixed 20 ms wait missed that first answer on a loaded machine and counted it as a
+    // second dispatch emission. Wait for the query itself, the same way engine.test.ts does.
+    const started = Date.now()
+    while (emissions === 0 && Date.now() - started < 1000) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
     emissions = 0
 
     const batching = {
@@ -700,6 +705,10 @@ describe('outbox contacts — enqueue helpers', () => {
     const cards = Array.from({ length: 10 }, (_, i) => contactCard(`src-${i}`))
     const { ids, creationIds } = await enqueueCreateContactCards(batching, cards, ids2)
 
+    const after = Date.now()
+    while ((await db.contactCards.count()) < 10 && Date.now() - after < 1000) {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    }
     await new Promise((resolve) => setTimeout(resolve, 50))
     sub.unsubscribe()
 

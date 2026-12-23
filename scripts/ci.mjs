@@ -375,7 +375,7 @@ function summarise() {
 
 try {
   preflight()
-  stage('verify (typecheck, lint, tests, build, size budget)', ['verify'])
+  stage('verify (typecheck, lint, tests, build, size budget, live demo)', ['verify'])
 
   if (!FAST) {
     if (NO_E2E) {

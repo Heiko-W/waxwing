@@ -39,5 +39,6 @@ they hide against a server that does not offer them.
 - The in-browser store is deliberately smaller than Stalwart. It is not a compatibility target
   and is not used by the E2E suites that talk to the fixture.
 - A Pages deploy publishes `docs/site/` plus the demo under `/demo/`. Deep links need the
-  site `404.html` fallback.
+  site `404.html` fallback. That fallback is inline: GitHub Pages serves `404.html` at the
+  missing URL, so a relative script would resolve against the deep path and never load.
 - Refreshing the sample data is `pnpm e2e:server && pnpm demo:record`, then a rebuild.

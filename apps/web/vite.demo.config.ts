@@ -11,7 +11,11 @@ const APP_VERSION = JSON.parse(readFileSync(new URL('./package.json', import.met
   .version as string
 
 export default defineConfig({
-  define: { __WAXWING_VERSION__: JSON.stringify(APP_VERSION) },
+  define: {
+    __WAXWING_VERSION__: JSON.stringify(APP_VERSION),
+    // Production-mode demo build: skip service-worker registration (no sw.js is emitted).
+    'import.meta.env.VITE_WAXWING_LIVE_DEMO': JSON.stringify('1'),
+  },
   base: './',
   plugins: [react()],
   publicDir: 'public',
