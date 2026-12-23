@@ -6,11 +6,14 @@
  */
 
 import type { EmailAddress, EmailBodyPart, EmailCreate, Id } from '@waxwing/jmap'
-import type { DraftRow, EmailRow, SerializedDraft } from '../sync'
+import type { RenderableBody } from '../mail/message-body'
+import { pickHtmlBody, pickTextBody } from '../mail/message-body'
+import type { DraftRow, EmailBodyRow, EmailRow, SerializedDraft } from '../sync'
 import { cleanOutgoingHtml } from './clean-html'
 import type { DraftWindow, OpenDraftInit } from './composer-store'
-import { htmlToPlainText } from './html-to-text'
+import { htmlToPlainText, plainTextToHtml } from './html-to-text'
 import { referencedCids, removeInlineImage } from './inline-images'
+import { forwardAttachments } from './reply'
 import { DEFAULT_SEND_OPTIONS, priorityHeaders, type SendOptions } from './send-options'
 import { bodyWithoutSignature } from './signature'
 
@@ -60,6 +63,8 @@ export function deserializeDraft(row: DraftRow): OpenDraftInit {
     sourceEmailId: content.sourceEmailId ?? undefined,
     sourceFlag: content.sourceFlag ?? undefined,
     sendOptions: draftSendOptions(content),
+    preserveOpenedContent: row.preserveOpenedContent === true,
+    bodyIncomplete: row.bodyIncomplete === true,
   }
 }
 
@@ -206,17 +211,89 @@ export function toEmailCreate(input: {
   return email
 }
 
-/** A synced Drafts envelope + its fetched body → an `openDraft` init (bcc isn't on the envelope). */
-export function toDraftInit(email: EmailRow, bodyHtml: string): OpenDraftInit {
+/**
+ * Whether every declared body part arrived intact. A missing `bodyValues` entry or `isTruncated`
+ * means the composer does not hold the message the server has — saving that view would destroy it.
+ */
+export function isServerBodyComplete(
+  body: Pick<RenderableBody, 'htmlBody' | 'textBody' | 'bodyValues'> | undefined,
+): boolean {
+  if (body === undefined) return false
+  for (const part of [...body.htmlBody, ...body.textBody]) {
+    if (part.partId === null) continue
+    const value = body.bodyValues[part.partId]
+    if (value === undefined || value.isTruncated) return false
+  }
+  return true
+}
+
+/**
+ * The HTML the composer edits, plus whether the original was plain text only.
+ *
+ * JMAP lists a text-only part in BOTH `htmlBody` and `textBody`; {@link pickHtmlBody} therefore
+ * decides "has HTML" from a genuine `text/html` part. With none, the plain text is escaped into
+ * the editor's HTML representation ({@link plainTextToHtml}) so line breaks and typed spaces survive.
+ */
+export function composerBodyFromServer(body: RenderableBody | undefined): {
+  readonly body: string
+  readonly plainText: boolean
+  readonly complete: boolean
+} {
+  const complete = isServerBodyComplete(body)
+  if (body === undefined) return { body: '', plainText: false, complete: false }
+  const htmlParts = pickHtmlBody(body)
+  if (htmlParts !== null) {
+    return { body: htmlParts.map((part) => part.value).join(''), plainText: false, complete }
+  }
+  return { body: plainTextToHtml(pickTextBody(body)), plainText: true, complete }
+}
+
+/** Extra fields {@link toDraftInit} needs from the fetched body and the account identities. */
+export interface DraftInitExtras {
+  readonly bcc?: EmailRow['to']
+  readonly attachments?: OpenDraftInit['attachments']
+  readonly fromIdentityHint?: string | undefined
+  readonly fromIdentityId?: string | undefined
+  readonly plainText?: boolean | undefined
+  readonly bodyIncomplete?: boolean | undefined
+}
+
+/**
+ * A synced Drafts envelope + its fetched body → an `openDraft` init.
+ *
+ * `bcc` lives on the body fetch (M3.9), not on the list envelope. Attachments are blob references
+ * from the same body row. The original `From` becomes the identity hint so the composer keeps the
+ * sender the other client chose.
+ */
+export function toDraftInit(
+  email: EmailRow,
+  bodyHtml: string,
+  extras: DraftInitExtras = {},
+): OpenDraftInit {
+  const fromEmail = email.from?.[0]?.email
   return {
     to: email.to ?? [],
     cc: email.cc ?? [],
+    bcc: extras.bcc ?? [],
     // A Reply-To on a stored draft IS the writer's earlier choice; the envelope profile already
     // fetches it, so reopening from the Drafts folder no longer silently drops it.
     replyTo: email.replyTo ?? [],
     subject: email.subject ?? '',
     body: bodyHtml,
+    plainText: extras.plainText ?? false,
     inReplyTo: email.inReplyTo,
     references: email.references,
+    fromIdentityHint: extras.fromIdentityHint ?? fromEmail,
+    fromIdentityId: extras.fromIdentityId,
+    attachments: extras.attachments ?? [],
+    preserveOpenedContent: true,
+    bodyIncomplete: extras.bodyIncomplete === true,
   }
+}
+
+/** Blob-referenced attachments from a fetched body, same mapping forwarding already uses. */
+export function draftAttachmentsFromBody(
+  body: Pick<EmailBodyRow, 'attachments'> | undefined,
+): NonNullable<OpenDraftInit['attachments']> {
+  return body === undefined ? [] : forwardAttachments(body)
 }

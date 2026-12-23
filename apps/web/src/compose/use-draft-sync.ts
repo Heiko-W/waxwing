@@ -55,6 +55,11 @@ export type SendFailure =
    * is about storage, not about recipients or a mailbox.
    */
   | 'queueFailed'
+  /**
+   * The composer never received the full server body. Sending would submit a truncated or empty
+   * message and then destroy the original draft.
+   */
+  | 'bodyIncomplete'
 export type SendResult = { ok: true; undoMs: number } | { ok: false; reason: SendFailure }
 
 /**
@@ -177,6 +182,13 @@ async function flushDraft(db: ReplicaDb, accountId: Id, localId: string): Promis
   const draft = useComposerStore.getState().drafts.get(localId)
   if (draft === undefined) return
   const existing = await getDraft(db, accountId, localId)
+  // An incomplete body is not the server's body. Saving it would replace the original with a
+  // truncated or empty copy; treating it as empty would DESTROY the original. Leave both alone.
+  if (draft.bodyIncomplete || existing?.bodyIncomplete === true) return
+  // An existing draft is written back only after the user changed it. Opening, auto-selecting From
+  // or a signature, hiding the tab and quitting the app are not edits — a save is create+destroy
+  // and would mint a new server id (and, for a text-only draft opened empty, wipe the content).
+  if (existing?.status === 'synced' && existing.serverEmailId !== null && !draft.dirty) return
   if (isEmptyDraft(draft)) {
     // An empty draft used to mean "return, do nothing", which is right only while nothing has been
     // saved yet. Once a row exists, doing nothing is the WRONG answer to "I typed something, thought
@@ -213,6 +225,9 @@ async function flushDraft(db: ReplicaDb, accountId: Id, localId: string): Promis
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     lastError: null,
+    ...(draft.preserveOpenedContent || existing?.preserveOpenedContent
+      ? { preserveOpenedContent: true }
+      : {}),
   }
   await putDraft(db, row) // durable local write — the crash-safety guarantee
   // Queue the server save only when the Drafts mailbox is known; otherwise the draft is local-only
@@ -359,6 +374,7 @@ export function useDraftSync(): DraftSync {
         if (draft.to.length + draft.cc.length + draft.bcc.length === 0) {
           return { ok: false, reason: 'noRecipients' }
         }
+        if (draft.bodyIncomplete) return { ok: false, reason: 'bodyIncomplete' }
         if (draft.fromIdentityId === undefined) return { ok: false, reason: 'noIdentity' }
         const identity = await db.identities.get([accountId, draft.fromIdentityId])
         if (identity === undefined) return { ok: false, reason: 'noIdentity' }

@@ -1398,6 +1398,7 @@
     "sendNoSentMailbox": "Brak folderu Wysłane — nie można jeszcze wysyłać",
     "sendUnavailable": "Jeszcze nie można wysłać — spróbuj za chwilę",
     "sendQueueFailed": "Nie udało się dodać wiadomości do kolejki — być może brakuje miejsca. Wersja robocza jest zachowana",
+    "sendBodyIncomplete": "Nie udało się wczytać całego szkicu — wysyłanie jest zablokowane, aby nie nadpisać oryginału",
     "sendWaitUploads": "Poczekaj na zakończenie przesyłania",
     "sendTooLarge": "Załączniki są zbyt duże, aby je wysłać",
     "sendFixRecipients": "Popraw wyróżniony adres odbiorcy",

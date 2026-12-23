@@ -1381,6 +1381,7 @@
     "sendNoSentMailbox": "Nessuna cartella Posta inviata — invio non ancora possibile",
     "sendUnavailable": "Non ancora pronto per l’invio — riprova tra un momento",
     "sendQueueFailed": "Impossibile accodare il messaggio — lo spazio di archiviazione potrebbe essere esaurito. La bozza è al sicuro",
+    "sendBodyIncomplete": "La bozza non è stata caricata per intero — l’invio è bloccato per non sovrascrivere l’originale",
     "sendWaitUploads": "Attendi che i caricamenti finiscano",
     "sendTooLarge": "Gli allegati sono troppo grandi per essere inviati",
     "sendFixRecipients": "Correggi l’indirizzo del destinatario evidenziato",

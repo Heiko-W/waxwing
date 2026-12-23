@@ -692,6 +692,16 @@ export interface DraftRow {
    * stamp functions alongside `status:'error'`, so it is always correct whenever `status==='error'`.
    */
   errorKind?: 'save' | 'send'
+  /**
+   * Opened from an existing Drafts message. Optional and non-indexed: legacy rows read as
+   * `undefined`, which is the same as `false` (a draft this client created).
+   */
+  preserveOpenedContent?: boolean
+  /**
+   * The server body was not loaded in full. Flush must refuse to write this row back, even after
+   * a reload that reopens the local copy.
+   */
+  bodyIncomplete?: boolean
 }
 
 // ---------------------------------------------------------------------------------------------

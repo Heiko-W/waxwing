@@ -1364,6 +1364,7 @@
     "sendNoSentMailbox": "Kein „Gesendet“-Ordner — Senden noch nicht möglich",
     "sendUnavailable": "Noch nicht sendebereit — bitte gleich erneut versuchen",
     "sendQueueFailed": "Nachricht konnte nicht eingereiht werden — vermutlich ist der Speicher voll. Der Entwurf bleibt erhalten",
+    "sendBodyIncomplete": "Der Entwurf konnte nicht vollständig geladen werden — Senden ist gesperrt, damit das Original nicht überschrieben wird",
     "sendWaitUploads": "Warten, bis die Uploads abgeschlossen sind",
     "sendTooLarge": "Anhänge sind zu groß zum Senden",
     "sendFixRecipients": "Ungültige Empfängeradresse korrigieren",

@@ -48,7 +48,12 @@ function FromFieldInner({ draft }: { readonly draft: DraftWindow }) {
     if (draft.fromIdentityId !== undefined) return
     const chosen = pickDefaultIdentity(identities, draft.fromIdentityHint)
     if (chosen === undefined) return
-    const body = applySignature(draft.body, signatureHtmlForIdentity(chosen), placement)
+    // An existing draft already carries the body the writer (or another client) stored. Seeding a
+    // signature here would change that body, and the autosave used to treat the change as an edit
+    // and replace the server copy — including wiping a text-only draft that had opened empty.
+    const body = draft.preserveOpenedContent
+      ? draft.body
+      : applySignature(draft.body, signatureHtmlForIdentity(chosen), placement)
     setFromIdentity(draft.id, chosen.id, body, { markDirty: false })
   }, [
     identities,
@@ -56,6 +61,7 @@ function FromFieldInner({ draft }: { readonly draft: DraftWindow }) {
     draft.fromIdentityId,
     draft.fromIdentityHint,
     draft.body,
+    draft.preserveOpenedContent,
     placement,
     setFromIdentity,
   ])

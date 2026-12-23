@@ -1381,6 +1381,7 @@
     "sendNoSentMailbox": "Aucun dossier Envoyés — envoi impossible pour l’instant",
     "sendUnavailable": "Pas encore prêt à envoyer — réessayez dans un instant",
     "sendQueueFailed": "Impossible de mettre le message en file d’attente — l’espace de stockage est peut-être plein. Votre brouillon est conservé",
+    "sendBodyIncomplete": "Le brouillon n’a pas pu être chargé entièrement — l’envoi est bloqué pour ne pas écraser l’original",
     "sendWaitUploads": "Attendez la fin des envois",
     "sendTooLarge": "Les pièces jointes sont trop volumineuses pour être envoyées",
     "sendFixRecipients": "Corrigez l’adresse de destinataire signalée",

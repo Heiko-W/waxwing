@@ -1,18 +1,31 @@
 /**
  * Open a Drafts-mailbox message back into the composer (M2.6, FR-CMP-03). Prefers the full-fidelity
  * LOCAL copy (keeps `bcc` and reopens under the SAME localId, so autosave keeps coalescing onto the
- * same server draft); falls back to the server envelope + fetched body for a draft created elsewhere
- * (loses `bcc` — it isn't on the envelope). Reads the running engine lazily (safe before it starts).
+ * same server draft); falls back to the server envelope + fetched body for a draft created elsewhere.
+ * Reads the running engine lazily (safe before it starts).
  */
 
 import type { Id } from '@waxwing/jmap'
 import { useCallback } from 'react'
 import { useSessionOptional } from '../app/session/context'
-import { pickHtmlBody } from '../mail/message-body'
-import { getDraftByServerId, putDraft, type ReplicaDb, useReplicaOptional } from '../sync'
+import {
+  type EmailBodyRow,
+  getDraftByServerId,
+  identitiesForAccount,
+  putDraft,
+  type ReplicaDb,
+  useReplicaOptional,
+} from '../sync'
 import { useAccountEngine } from '../sync/engine'
 import { useComposerStore } from './composer-store'
-import { deserializeDraft, serializeDraft, toDraftInit } from './draft-email'
+import {
+  composerBodyFromServer,
+  deserializeDraft,
+  draftAttachmentsFromBody,
+  serializeDraft,
+  toDraftInit,
+} from './draft-email'
+import { pickDefaultIdentity } from './signature'
 
 export interface DraftOpener {
   /** Open the Drafts message `emailId` in the composer (local copy if we have one; else the server body). */
@@ -48,22 +61,65 @@ export function useDraftOpener(): DraftOpener {
       // Full-fidelity local copy — reopen it (idempotent: focuses if already open).
       const local = await getDraftByServerId(db, accountId, emailId)
       if (local) {
+        // A previous open that could not load the body left a local row that must not be treated
+        // as the truth: retry the fetch, and only then replace the incomplete window content.
+        if (local.bodyIncomplete === true) {
+          const recovered = await loadServerDraft(db, accountId, emailId, engine)
+          if (recovered !== null && recovered.bodyIncomplete !== true) {
+            openDraft({ ...recovered, id: local.localId, mode: 'docked' })
+            await adoptServerDraft(db, accountId, local.localId, emailId)
+            return
+          }
+        }
         openDraft({ ...deserializeDraft(local), mode: 'docked' })
         return
       }
-      // Server-only draft: seed from the envelope + on-demand body.
-      const email = await db.emails.get([accountId, emailId])
-      if (email === undefined) return
-      await engine?.fetchBody(emailId)
-      const body = await db.emailBodies.get([accountId, emailId])
-      const htmlParts = body ? pickHtmlBody(body) : null
-      const bodyHtml = htmlParts !== null ? htmlParts.map((part) => part.value).join('') : ''
-      const localId = openDraft(toDraftInit(email, bodyHtml))
+      const init = await loadServerDraft(db, accountId, emailId, engine)
+      if (init === null) return
+      const localId = openDraft(init)
       await adoptServerDraft(db, accountId, localId, emailId)
     },
     [replica, engine, canEdit],
   )
   return { open, canEdit }
+}
+
+type DraftEngine = { fetchBody(emailId: Id): Promise<EmailBodyRow | null> } | null
+
+/**
+ * Seed an `openDraft` init from the server envelope + body. `null` means the envelope itself is
+ * missing, so there is nothing to open.
+ */
+async function loadServerDraft(
+  db: ReplicaDb,
+  accountId: Id,
+  emailId: Id,
+  engine: DraftEngine,
+): Promise<ReturnType<typeof toDraftInit> | null> {
+  const email = await db.emails.get([accountId, emailId])
+  if (email === undefined) return null
+  let fetched: EmailBodyRow | null | undefined
+  try {
+    fetched = await engine?.fetchBody(emailId)
+  } catch (error) {
+    console.error('[waxwing] could not load the draft body', error)
+    fetched = undefined
+  }
+  // `fetchBody` returns the row when IndexedDB refused to store it (quota); otherwise the replica
+  // holds it. Ignoring the return value used to open an empty composer over a body that HAD arrived.
+  const body = fetched ?? (await db.emailBodies.get([accountId, emailId]))
+  const seeded = composerBodyFromServer(body)
+  const identities = await identitiesForAccount(db, accountId)
+  const hint = email.from?.[0]?.email
+  const chosen = identities.length > 0 ? pickDefaultIdentity(identities, hint) : undefined
+  return toDraftInit(email, seeded.body, {
+    bcc: body?.bcc ?? [],
+    attachments: draftAttachmentsFromBody(body),
+    fromIdentityHint: hint,
+    fromIdentityId: chosen?.id,
+    plainText: seeded.plainText,
+    bodyIncomplete: !seeded.complete,
+  })
 }
 
 /**
@@ -112,6 +168,8 @@ async function adoptServerDraft(
       createdAt: now,
       updatedAt: now,
       lastError: null,
+      preserveOpenedContent: draft.preserveOpenedContent,
+      bodyIncomplete: draft.bodyIncomplete,
     })
   } catch (error) {
     console.error('[waxwing] could not link the opened draft to its server copy', error)

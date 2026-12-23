@@ -1381,6 +1381,7 @@
     "sendNoSentMailbox": "No hay carpeta Enviados — todavía no se puede enviar",
     "sendUnavailable": "Aún no se puede enviar — inténtelo dentro de un momento",
     "sendQueueFailed": "No se pudo poner el mensaje en cola — puede que no quede espacio en el dispositivo. Su borrador se conserva",
+    "sendBodyIncomplete": "El borrador no se pudo cargar por completo — el envío está bloqueado para no sobrescribir el original",
     "sendWaitUploads": "Espere a que terminen las subidas",
     "sendTooLarge": "Los adjuntos son demasiado grandes para enviarlos",
     "sendFixRecipients": "Corrija la dirección de destinatario resaltada",
