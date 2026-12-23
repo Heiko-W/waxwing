@@ -97,6 +97,18 @@ describe('the reverse-proxy recipes in docs/deployment.md §2', () => {
   })
 })
 
+describe('the Stalwart Application update path in docs/deployment.md', () => {
+  it('does not claim that omitting autoUpdateInterval freezes the installed version', () => {
+    expect(DEPLOYMENT).not.toMatch(/[Oo]mit\s+`autoUpdateInterval` if you would rather not/)
+    expect(DEPLOYMENT).toContain('90 days')
+  })
+
+  it('tells the operator to unpack with UpdateApps or a restart, not by creating the object', () => {
+    expect(DEPLOYMENT).toContain('UpdateApps')
+    expect(DEPLOYMENT).toMatch(/Creating the Application does not download the zip/)
+  })
+})
+
 describe('the cache recipes in docs/deployment.md §2', () => {
   it('reads a non-empty editable set from the service worker routes', () => {
     expect(EDITABLE).toContain('config.json')

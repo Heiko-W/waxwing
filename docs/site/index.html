@@ -189,9 +189,10 @@
       <div class="note">
         <strong>Status: v0.26.3, pre-1.0.</strong> The source is at
         <a href="https://github.com/Heiko-W/waxwing">github.com/Heiko-W/waxwing</a> and the
-        release carries a checksum file and a build-provenance attestation. A 0 major because
-        1.0 should be earned by being used, not by a feature list. Signed and encrypted mail is
-        recognised but not verified — read the
+        release carries a checksum file and a build-provenance attestation. What 1.0 still
+        requires is listed in
+        <a href="https://github.com/Heiko-W/waxwing/blob/main/docs/v1-checklist.md">the 1.0
+        checklist</a>. Signed and encrypted mail is recognised but not verified — read the
         <a href="https://github.com/Heiko-W/waxwing/blob/main/SECURITY.md">threat model</a>
         before deciding it fits your situation, including the parts that say what it does not do.
       </div>
@@ -347,22 +348,27 @@
       <pre><code>curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
   -H 'Content-Type: application/json' \
   -d '{"using":["urn:ietf:params:jmap:core"],"methodCalls":[["x:Application/set",
-       {"create":{"waxwing":{"enabled":true,
+       {"create":{"waxwing":{"enable":true,
         "description":"Waxwing webmail",
         "resourceUrl":"https://github.com/Heiko-W/waxwing/releases/latest/download/waxwing-stalwart.zip",
         "urlPrefix":{"/webmail":true},
-        "autoUpdateFrequency":604800000}}},"c1"]]}'</code></pre>
+        "autoUpdateInterval":604800000}}},"c1"]]}'</code></pre>
       <p>
-        Replace the host and the admin password; the rest is literal. Then <strong>restart
-        Stalwart</strong> — it fetches the archive on start — and open
-        <code>https://mail.example.com/webmail/</code>.
+        Replace the host and the admin password; the rest is literal. Creating the Application
+        does not download the zip. Run <code>UpdateApps</code>, or restart Stalwart, then open
+        <code>https://mail.example.com/webmail/</code>. That spelling is Stalwart 1.x; 0.16 uses
+        <code>enabled</code> and <code>autoUpdateFrequency</code>.
       </p>
       <p>
-        <code>autoUpdateFrequency</code> is a week in milliseconds, so new releases arrive on their
-        own. That is a standing decision to run whatever this project publishes next; the
+        <code>autoUpdateInterval</code> is a week in milliseconds. Stalwart does not poll; after
+        that interval the stored bundle is stale and the next unpack fetches the URL again.
+        Pointing at <code>latest</code> is a standing decision to run whatever this project
+        publishes next. The
+        <a href="https://github.com/Heiko-W/waxwing/blob/main/docs/stalwart-admin-playbook.md">admin
+        playbook</a> shows how to pin, verify, upgrade and roll back. The
         <a href="https://github.com/Heiko-W/waxwing/blob/main/docs/deployment.md">deployment
-        guide</a> shows how to pin a version instead, and covers the two other paths — a reverse
-        proxy, and a CDN with the trade-off it carries. Downloads and checksums are on the
+        guide</a> covers the two other paths — a reverse proxy, and a CDN with the trade-off it
+        carries. Downloads and checksums are on the
         <a href="https://github.com/Heiko-W/waxwing/releases">releases page</a>.
       </p>
       <p>

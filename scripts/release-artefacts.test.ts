@@ -66,7 +66,13 @@ const MANIFESTS = [
  * Prose about earlier releases (the README changelog, "It starts with v0.10.0") does not match any
  * of these and is left alone, which is what the old CONTRIBUTING note asked for by hand.
  */
-const VERSIONED_DOCS = ['README.md', 'SECURITY.md', 'docs/deployment.md', 'docs/site/index.html']
+const VERSIONED_DOCS = [
+  'README.md',
+  'SECURITY.md',
+  'docs/deployment.md',
+  'docs/stalwart-admin-playbook.md',
+  'docs/site/index.html',
+]
 const VERSION_PATTERNS = [
   /refs\/tags\/v(\d+\.\d+\.\d+)/g,
   /waxwing-stalwart-v(\d+\.\d+\.\d+)\.zip/g,

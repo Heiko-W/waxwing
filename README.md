@@ -57,22 +57,24 @@ curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
   }'
 ```
 
-Restart Stalwart and open `https://mail.example.com/webmail/`. That is the whole installation:
-no web server to run, no container, no database.
+Creating the Application does not download the zip. Run `UpdateApps`, or restart Stalwart,
+then open `https://mail.example.com/webmail/`. That is the whole installation: no web server
+to run, no container, no database.
 
-That is the Stalwart **1.0** spelling. Stalwart 0.16 calls the two fields `enabled` and
+That is the Stalwart **1.x** spelling. Stalwart 0.16 calls the two fields `enabled` and
 `autoUpdateFrequency` — [`docs/deployment.md`](docs/deployment.md#stalwart-10-and-016) lists everything
 that differs.
 
-`autoUpdateInterval` makes Stalwart re-fetch the release weekly, so new versions arrive on
-their own. Say plainly what that means: it is a standing decision to run whatever this project
-publishes next, in your users' browsers, against their mailboxes. If you would rather not,
-point `resourceUrl` at a versioned asset and drop the field — then upgrading is deliberate, and
-you can check what you are upgrading to:
+The command above points at `releases/latest` and asks Stalwart to treat a stored bundle as
+stale after a week. Say plainly what that means: it is a standing decision to run whatever
+this project publishes next, in your users' browsers, against their mailboxes. Stalwart does
+not verify the zip. Omitting `autoUpdateInterval` does **not** freeze the version — the
+default is 90 days. To pin, verify, upgrade on purpose and roll back, use the
+[admin playbook](docs/stalwart-admin-playbook.md):
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing                       # arrived intact
-gh attestation verify waxwing-stalwart.zip --repo Heiko-W/waxwing \
+gh attestation verify waxwing-stalwart-v0.26.3.zip --repo Heiko-W/waxwing \
   --source-ref refs/tags/v0.26.3                               # built here, from THAT TAG
 ```
 
@@ -110,6 +112,7 @@ trade-off of the cross-origin one — are in the **[deployment guide](docs/deplo
 ## Status
 
 **v0.26.3 — feature-complete, and deliberately not 1.0 yet.**
+The checkable list of what 1.0 still requires is [`docs/v1-checklist.md`](docs/v1-checklist.md).
 
 Every planned work package is done and the release gate is signed off: 6 071 unit tests, 20
 integration tests against a live Stalwart, and 261 end-to-end tests (two more skipped) across the
@@ -496,8 +499,10 @@ One gap is left open on purpose: **PGP and S/MIME signatures are recognised but 
 §5.1 of the comparison says which half is buildable and which is blocked, and why a tick this
 client has not earned would be worse than no tick at all.
 
-What 1.0 is waiting on is **use**. A mail client earns that number by being lived in for a
-while, against more than one server and more than one mailbox. That has not happened yet.
+What 1.0 is waiting on is listed, row by row, in [`docs/v1-checklist.md`](docs/v1-checklist.md).
+Daily use is one of those rows. A mail client earns that number by being lived in for a
+while, against more than one mailbox. That has not happened yet. The same list also names
+the open security and Stalwart-compatibility checks.
 
 Known gaps, stated plainly:
 
@@ -523,6 +528,8 @@ Known gaps, stated plainly:
 **Running it**
 
 - [Deployment guide](docs/deployment.md) — three ways to host it, and which to pick
+- [Stalwart admin playbook](docs/stalwart-admin-playbook.md) — pin, verify, upgrade, roll back
+- [When Waxwing is 1.0](docs/v1-checklist.md) — the checkable list, with what is still open
 - [`config.json` reference](docs/configuration.md) — every setting, with its range and reasoning
 - [Theming](docs/theming.md) — white-labelling without a rebuild
 - [Accessibility](docs/accessibility.md) — what is verified, how, and what is not

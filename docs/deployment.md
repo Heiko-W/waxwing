@@ -17,7 +17,8 @@ question is really an *origin* question, and the three options below are three a
 | [3. CDN / separate host](#3-cdn-or-separate-web-server-cross-origin) | **no** | `usePermissiveCors` | a CDN you already pay for |
 
 **In a hurry?** [One command](#the-whole-installation-in-one-command) installs Waxwing on
-Stalwart and keeps it updated. The rest of this page is for everyone else.
+Stalwart. To pin a version, verify the zip, upgrade on purpose and roll back, use the
+[admin playbook](stalwart-admin-playbook.md). The rest of this page is for everyone else.
 
 Releases live at
 [github.com/Heiko-W/waxwing/releases](https://github.com/Heiko-W/waxwing/releases). You can
@@ -56,12 +57,14 @@ curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
   }'
 ```
 
-This is the Stalwart **1.0** spelling; on 0.16 the fields are `enabled` and `autoUpdateFrequency`
+This is the Stalwart **1.x** spelling; on 0.16 the fields are `enabled` and `autoUpdateFrequency`
 ([the differences, in one table](#stalwart-10-and-016)).
 
-Restart Stalwart, open `https://mail.example.com/webmail/`, sign in. That is the installation.
+Creating the Application does not download the zip. Run `UpdateApps`, or restart Stalwart,
+then open `https://mail.example.com/webmail/` and sign in. That is the installation.
+[`UpdateApps`](stalwart-admin-playbook.md) is the path that does not restart the mail server.
 
-### …and it keeps itself up to date
+### …and it can keep itself up to date
 
 The two fields that do it:
 
@@ -70,12 +73,17 @@ The two fields that do it:
   `waxwing-stalwart-vX.Y.Z.zip`, precisely so this URL keeps resolving.
 - **`autoUpdateInterval`** is milliseconds. `604800000` is a week; use `86400000` for daily.
   (Stalwart 0.16 names it `autoUpdateFrequency`.)
-  Stalwart re-fetches on that cycle and serves the new build.
 
-So a Waxwing release reaches your users without you doing anything. **Omit
-`autoUpdateInterval` if you would rather not have that** — then Stalwart fetches once and
-holds still until you change `resourceUrl` yourself. Pinning a version is the same idea:
-point `resourceUrl` at `…/download/waxwing-stalwart-v0.26.3.zip` and it stays there.
+Stalwart does **not** poll on that cycle. It stores the downloaded bundle and treats it as
+stale after the interval. The next unpack — server start, a change to the Application, or
+`UpdateApps` — then fetches `resourceUrl` again. Measured on 1.0.0, 1.3.2 and 0.16.27:
+omitting the field stores **90 days** (`7776000000`), not "never". `0` is refused.
+
+So a Waxwing release can reach your users without you doing anything, once something unpacks
+again. That is a standing decision to run whatever this project publishes next. **To pin a
+version**, point `resourceUrl` at
+`…/download/v0.26.3/waxwing-stalwart-v0.26.3.zip`. The
+[admin playbook](stalwart-admin-playbook.md) is the copy-ready sequence, including rollback.
 
 Users are not interrupted by an update. The service worker installs the new build in the
 background and Waxwing offers a reload; nobody loses a half-written message.
@@ -117,18 +125,20 @@ Neither check says the code is *good*; both say where it came from. See
 [`SECURITY.md`](../SECURITY.md) §4.
 
 **If you would rather not accept future builds sight unseen**, do not use
-`releases/latest/download/` plus `autoUpdateInterval`. That combination is a standing decision
-to run whatever this project publishes next, in your users' browsers, against their mailboxes.
-Pin instead:
+`releases/latest/download/`. That URL is a standing decision to run whatever this project
+publishes next, in your users' browsers, against their mailboxes. Pin instead:
 
 ```jsonc
 "resourceUrl": "https://github.com/Heiko-W/waxwing/releases/download/v0.26.3/waxwing-stalwart-v0.26.3.zip"
-// and omit autoUpdateInterval entirely
 ```
 
-Then upgrading is a deliberate act: verify the new artefact with both checks above, change the
-URL, restart. Or go further and host the zip yourself — download it, verify it, put it on your
-own server and point `resourceUrl` there. Everything above still works; only the fetch moves.
+Omitting `autoUpdateInterval` does not freeze that pin: after 90 days the stored bundle
+expires and the next unpack fetches the URL again. A versioned URL re-fetches the same
+release. Then upgrading is a deliberate act: verify the new artefact with both checks above,
+change the URL, run `UpdateApps` (or restart). Or go further and host the zip yourself —
+download it, verify it, put it on your own server and point `resourceUrl` there. Everything
+above still works; only the fetch moves. The full copy-ready sequence is the
+[admin playbook](stalwart-admin-playbook.md).
 
 ### Installing from a file instead
 
@@ -152,12 +162,13 @@ they were probed against a live server:
 - **Do not use `/mail`.** It is reserved: the Application registers, Stalwart fetches the
   archive, and every path under it 404s silently — no log line, nothing unpacked. The same
   artefact under `/webmail` works. (This cost a day; it is recorded as B43.)
-- **Stalwart fetches the archive at STARTUP**, not when you register it. Restart the server, or
-  wait for `autoUpdateInterval`, before concluding that anything is wrong.
+- **Stalwart fetches the archive at unpack**, not when you register it. Unpack runs at
+  startup, when the Application object is changed, and when `UpdateApps` runs. Creating the
+  object leaves `/webmail/` at 404 until one of those happens.
 - **`resourceUrl` keeps its `.zip` extension.** Stalwart fetches it with a 60 s timeout and
   refuses bundles over 100 MiB (Waxwing's is well under 1 MiB).
-- **`autoUpdateInterval`** is optional. Set it and Stalwart re-fetches the URL on that
-  schedule, which is how you ship an update without touching the registry again.
+- **`autoUpdateInterval`** defaults to 90 days if omitted. It is how long the stored bundle
+  is kept, not a background poll. `UpdateApps` always downloads, interval or not.
 
 **Step 3 — open `https://mail.example.com/webmail/`.** Waxwing finds the JMAP session document
 at the same origin and you sign in.
@@ -170,7 +181,7 @@ Waxwing runs on both. The server side differs in six places that matter to a dep
 | | Stalwart 0.16 | Stalwart 1.0 |
 | --- | --- | --- |
 | Application: switch | `enabled` | `enable` |
-| Application: re-fetch cycle | `autoUpdateFrequency` (ms) | `autoUpdateInterval` (ms) |
+| Application: re-fetch cycle | `autoUpdateFrequency` (ms), default 90 days if omitted | `autoUpdateInterval` (ms), default 90 days if omitted |
 | What the bundle must contain | `index.html` | `index.html` **and `stalwart-app.json`** — without it the server logs *"Application bundle does not contain a manifest"* and serves nothing, while `UpdateApps` still reports success |
 | OAuth client | any `client_id` is taken (Waxwing sent `waxwing`) | an unknown client is refused with *"Unknown client id"* |
 | Looking up other users (sharing, recipient suggestions) | on | **off** until `Sharing.allowDirectoryQueries` is set |
@@ -571,8 +582,10 @@ on every upgrade, which is the usual reason not to.
 ## Upgrading
 
 1. Publish the new artefact.
-2. Stalwart Application: re-`set` the `resourceUrl`, or let `autoUpdateInterval` do it.
-   Reverse proxy: unpack over the docroot.
+2. Stalwart Application: re-`set` the `resourceUrl`, then `UpdateApps` (or restart). Changing
+   the URL alone leaves the previous build in service until unpack. Reverse proxy: unpack
+   over the docroot. Rollback is the same steps with the previous versioned URL — see the
+   [admin playbook](stalwart-admin-playbook.md).
 3. Users get the update on their next visit. The service worker installs in the background
    and Waxwing offers a reload — it does not swap the app out from under someone mid-message.
 
