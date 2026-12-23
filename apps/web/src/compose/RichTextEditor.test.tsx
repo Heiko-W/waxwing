@@ -359,6 +359,15 @@ describe('RichTextEditor', () => {
     expect(fake.destroyed).toBe(true)
   })
 
+  it('emits a pending debounce on unmount instead of dropping the last keystrokes', async () => {
+    const { fake, onChange, unmount } = renderEditor('<p>hi</p>')
+    await whenReady(fake, '<p>hi</p>')
+    fake.html = '<p>typed then closed</p>'
+    fake.emit('input')
+    unmount()
+    expect(onChange).toHaveBeenCalledWith('<p>typed then closed</p>')
+  })
+
   it('has no a11y violations', async () => {
     const { fake, container } = renderEditor('<p>hi</p>')
     await whenReady(fake, '<p>hi</p>')

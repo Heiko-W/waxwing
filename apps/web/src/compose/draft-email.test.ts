@@ -35,6 +35,7 @@ function draftWindow(over: Partial<DraftWindow> = {}): DraftWindow {
     sendOptions: DEFAULT_SEND_OPTIONS,
     dirty: false,
     preserveOpenedContent: false,
+    preserveOpenedFrom: false,
     bodyIncomplete: false,
     createdAt: 0,
     ...over,

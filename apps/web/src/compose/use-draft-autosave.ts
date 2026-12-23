@@ -11,6 +11,7 @@
 import { useEffect } from 'react'
 import type { DraftWindow } from './composer-store'
 import { useComposerStore } from './composer-store'
+import { flushOpenEditors } from './editor-flush-registry'
 import { useDraftSync } from './use-draft-sync'
 
 /** Idle delay before an edited draft is persisted (owner-confirmed default). */
@@ -79,6 +80,7 @@ export function useDraftAutosave(): void {
 
     const onVisibilityChange = (): void => {
       if (document.visibilityState !== 'hidden') return
+      flushOpenEditors()
       for (const localId of useComposerStore.getState().drafts.keys()) {
         disarm(localId)
         void draftSync.flush(localId)

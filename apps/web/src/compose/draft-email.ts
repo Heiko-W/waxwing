@@ -64,6 +64,7 @@ export function deserializeDraft(row: DraftRow): OpenDraftInit {
     sourceFlag: content.sourceFlag ?? undefined,
     sendOptions: draftSendOptions(content),
     preserveOpenedContent: row.preserveOpenedContent === true,
+    preserveOpenedFrom: row.preserveOpenedFrom === true,
     bodyIncomplete: row.bodyIncomplete === true,
   }
 }
@@ -255,6 +256,7 @@ export interface DraftInitExtras {
   readonly fromIdentityHint?: string | undefined
   readonly fromIdentityId?: string | undefined
   readonly plainText?: boolean | undefined
+  readonly preserveOpenedFrom?: boolean | undefined
   readonly bodyIncomplete?: boolean | undefined
 }
 
@@ -287,6 +289,7 @@ export function toDraftInit(
     fromIdentityId: extras.fromIdentityId,
     attachments: extras.attachments ?? [],
     preserveOpenedContent: true,
+    preserveOpenedFrom: extras.preserveOpenedFrom === true,
     bodyIncomplete: extras.bodyIncomplete === true,
   }
 }

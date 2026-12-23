@@ -111,6 +111,10 @@ async function loadServerDraft(
   const seeded = composerBodyFromServer(body)
   const identities = await identitiesForAccount(db, accountId)
   const hint = email.from?.[0]?.email
+  const matched =
+    hint === undefined
+      ? undefined
+      : identities.find((identity) => identity.email.toLowerCase() === hint.toLowerCase())
   const chosen = identities.length > 0 ? pickDefaultIdentity(identities, hint) : undefined
   return toDraftInit(email, seeded.body, {
     bcc: body?.bcc ?? [],
@@ -118,6 +122,7 @@ async function loadServerDraft(
     fromIdentityHint: hint,
     fromIdentityId: chosen?.id,
     plainText: seeded.plainText,
+    preserveOpenedFrom: hint !== undefined && matched === undefined,
     bodyIncomplete: !seeded.complete,
   })
 }
@@ -169,6 +174,7 @@ async function adoptServerDraft(
       updatedAt: now,
       lastError: null,
       preserveOpenedContent: draft.preserveOpenedContent,
+      preserveOpenedFrom: draft.preserveOpenedFrom,
       bodyIncomplete: draft.bodyIncomplete,
     })
   } catch (error) {
