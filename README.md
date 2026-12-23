@@ -73,7 +73,7 @@ you can check what you are upgrading to:
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing                       # arrived intact
 gh attestation verify waxwing-stalwart.zip --repo Heiko-W/waxwing \
-  --source-ref refs/tags/v0.26.2                               # built here, from THAT TAG
+  --source-ref refs/tags/v0.26.3                               # built here, from THAT TAG
 ```
 
 `--ignore-missing` because `SHA256SUMS` lists all three artefacts and you downloaded one;
@@ -109,7 +109,7 @@ trade-off of the cross-origin one — are in the **[deployment guide](docs/deplo
 
 ## Status
 
-**v0.26.2 — feature-complete, and deliberately not 1.0 yet.**
+**v0.26.3 — feature-complete, and deliberately not 1.0 yet.**
 
 Every planned work package is done and the release gate is signed off: 6 071 unit tests, 20
 integration tests against a live Stalwart, and 261 end-to-end tests (two more skipped) across the
@@ -117,7 +117,7 @@ integration tests against a live Stalwart, and 261 end-to-end tests (two more sk
 0.16.27 as well. Performance and accessibility are measured rather than asserted — the numbers are
 in the [implementation plan](docs/implementation-plan.md).
 
-**v0.26.2 files a message sent as a group address in the group's Sent folder.** A member of a
+**v0.26.3 files a message sent as a group address in the group's Sent folder.** A member of a
 shared mailbox (a Stalwart group such as `info@`) who sent as that address got the copy in their
 personal Sent, so the other members never saw what went out under the shared address
 ([#101](https://github.com/Heiko-W/waxwing/issues/101)). Waxwing now moves the sent copy into the
