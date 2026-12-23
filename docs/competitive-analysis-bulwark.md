@@ -27,7 +27,7 @@ offered when they want static files.
 | Age / activity (GitHub, 2026-12-23) | Repo created 2026-08-17; latest release v0.26.3 the same day as this page; 1 star | Repo created 2026-03-13; 73 GitHub releases; 1.25.0 published 2026-12-23; 1 765 stars; 347 forks; 77 open issues; Discussions on | Same repository |
 | Contributors | One primary author | 187 listed by the GitHub contributors API; `rathlinus` holds 7 837 of the counted commits | Same repository |
 | Third-party security audit | none | none stated | none stated |
-| Public try-it | Screenshots on the [project site](https://heiko-w.github.io/waxwing/). No hosted mailbox | [demo.bulwarkmail.org](https://demo.bulwarkmail.org) — fixture data, no mail server ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)) | Same demo mode, including a static export with `"demoMode": true` ([Lite](https://bulwarkmail.org/docs/getting-started/lite)) |
+| Public try-it | Browser demo decided 2026-12-23, built in [PR #113](https://github.com/Heiko-W/waxwing/pull/113): a separate static build of the real app plays a recording from the Stalwart test server. Changes stay in the tab and are gone after reload. Calendar, files and Sieve are hidden. The project site is to publish it at <https://heiko-w.github.io/waxwing/demo/>. No public demo mailbox | [demo.bulwarkmail.org](https://demo.bulwarkmail.org) — fixture data, no mail server ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)) | Same demo mode, including a static export with `"demoMode": true` ([Lite](https://bulwarkmail.org/docs/getting-started/lite)) |
 
 jmap.io currently lists Bulwark as a Next.js client and does not list Waxwing
 ([software.html](https://jmap.io/software.html), [source](https://github.com/jmapio/jmapio.github.io/blob/master/pages/software.liquid)).
@@ -118,7 +118,7 @@ edition keeps the feature.
 | Plugins, office editing, admin console, setup wizard, organisation policies | yes | policies from `policy.json`; the rest no | Admin is a non-goal (spec §1.4). Branding is `config.json` + `theme.css`. A config generator lives in Settings → Server |
 | Languages | 34, including ar/he/fa with RTL ([contributing](https://bulwarkmail.org/docs/development/contributing), [`i18n/routing.ts`](https://github.com/bulwarkmail/webmail/blob/main/i18n/routing.ts)) | same bundles | 14: `cs de en es fr it ja nl pl pt ru tr uk zh`. English and German were written by a person; the other twelve are machine-generated ([ADR-036](adr/036-machine-translation-with-a-mechanical-gate.md)). RTL is prepared (`RTL_LANGUAGES` in `apps/web/src/i18n/index.ts`) and unused |
 | Native mobile apps | beta ([homepage](https://bulwarkmail.org)) | n/a | non-goal; responsive PWA |
-| Hosted demo | yes | yes | no |
+| Hosted demo | yes | yes | Browser demo decided; [PR #113](https://github.com/Heiko-W/waxwing/pull/113). Not a public mailbox. Use <https://heiko-w.github.io/waxwing/demo/> only after it is published |
 
 The architecture page, updated 15 December 2026, still says "29" locales and lists 29
 codes. The contributing page (16 December), the features overview, the homepage, and
@@ -179,10 +179,12 @@ Bulwark is possible, and that the export drops the features that needed the serv
   non-goal (spec §1.4).
 - **A public demo that is a real mailbox.** Nobody should hand a live account to a demo.
   A fake JMAP server is a second implementation, maintained forever. The honest public
-  demo is the one Bulwark already runs: fixture data in the client, nothing saved or
-  sent, reload starts over ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)).
-  Waxwing does not have that yet. [docs/introducing-waxwing.md](introducing-waxwing.md)
-  records the same constraint for anyone preparing a listing.
+  demo is fixture data in the client, nothing saved or sent, reload starts over — the
+  shape Bulwark already runs ([demo mode](https://bulwarkmail.org/docs/getting-started/demo-mode)).
+  On 2026-12-23 the owner decided on that shape for Waxwing: a browser demo with no
+  server of its own, built in [PR #113](https://github.com/Heiko-W/waxwing/pull/113).
+  [docs/introducing-waxwing.md](introducing-waxwing.md) records the same constraint for
+  anyone preparing a listing.
 - **Theme ZIP upload** as Bulwark has it. Arbitrary CSS is not inert. A safe version
   would accept only `--waxwing-*` properties with validated values.
 
@@ -193,7 +195,7 @@ This is not a feature comparison. It is why a Stalwart operator may never see Wa
 | Surface | Bulwark | Waxwing |
 |---|---|---|
 | [jmap.io/software.html](https://jmap.io/software.html) | listed | not listed |
-| Project site | [bulwarkmail.org](https://bulwarkmail.org), with a public demo | [heiko-w.github.io/waxwing](https://heiko-w.github.io/waxwing/) — screenshots, install snippet, limitations; no demo |
+| Project site | [bulwarkmail.org](https://bulwarkmail.org), with a public demo | [heiko-w.github.io/waxwing](https://heiko-w.github.io/waxwing/) — screenshots, install snippet, limitations. Browser demo decided in [PR #113](https://github.com/Heiko-W/waxwing/pull/113); publish URL <https://heiko-w.github.io/waxwing/demo/> only after that demo is published |
 | Stalwart community | Named in the August 2026 thread [What are you using for web mail?](https://support.stalw.art/t/what-are-you-using-for-web-mail/1428) | Not named in that thread |
 | GitHub Discussions | on | off (`has_discussions: false` on [Heiko-W/waxwing](https://github.com/Heiko-W/waxwing), read 2026-12-23) |
 
