@@ -92,6 +92,7 @@ export function ComposerWindow({
   const { toast } = useToast()
   const setMode = useComposerStore((state) => state.setMode)
   const updateBody = useComposerStore((state) => state.updateBody)
+  const replaceBody = useComposerStore((state) => state.replaceBody)
   const updateSubject = useComposerStore((state) => state.updateSubject)
   const setPlainText = useComposerStore((state) => state.setPlainText)
   const focusDraft = useComposerStore((state) => state.focusDraft)
@@ -202,6 +203,10 @@ export function ComposerWindow({
       toast({ title: t('compose.closeWaitUploads') })
       return
     }
+    // Collect the editor's 200 ms debounce before the store is read. Send already did this (M2.8);
+    // Close did not, and unmount then dropped the pending emit — type, close, empty body on the
+    // server.
+    editorRef.current?.flush()
     void draftSync.close(draft.id)
   }
   const requestDiscard = (): void => {
@@ -302,6 +307,7 @@ export function ComposerWindow({
     if (event.defaultPrevented) return
     event.preventDefault()
     rememberFocus()
+    editorRef.current?.flush()
     setMode(draft.id, fullscreen ? 'docked' : 'minimized')
   }
 
@@ -439,6 +445,7 @@ export function ComposerWindow({
                 size="sm"
                 onClick={() => {
                   rememberFocus()
+                  editorRef.current?.flush()
                   setMode(draft.id, 'minimized')
                 }}
               >
@@ -518,6 +525,7 @@ export function ComposerWindow({
             ref={editorRef}
             value={draft.body}
             onChange={(html) => updateBody(draft.id, html)}
+            onCanonicalBody={(html) => replaceBody(draft.id, html)}
             // The mode belongs to the DRAFT, not to the editor instance (FR-CMP-01): it has to
             // survive minimize/restore, and `toEmailCreate` has to see it to send text only.
             plainText={draft.plainText}

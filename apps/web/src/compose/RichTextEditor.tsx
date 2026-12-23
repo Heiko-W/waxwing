@@ -40,6 +40,7 @@ import {
   NO_ACTIVE_FORMATS,
   readActiveFormats,
 } from './editor-engine'
+import { registerEditorFlush } from './editor-flush-registry'
 import { htmlToPlainText, plainTextToHtml } from './html-to-text'
 import { canonicalizeInlineImages, resolveInlineImages } from './inline-images'
 
@@ -74,6 +75,11 @@ export interface RichTextEditorProps {
   /** Debounced on every rich-text edit. */
   readonly onChange: (html: string) => void
   /**
+   * The engine's HTML after the initial `setHTML`, when it differs from {@link value}. Squire
+   * rewrites some markup on load; treating that as a keystroke made opening a draft dirty.
+   */
+  readonly onCanonicalBody?: ((html: string) => void) | undefined
+  /**
    * Plain-text-only mode (FR-CMP-01) — CONTROLLED: this prop is the mode, and the toolbar button
    * only ASKS for a change via {@link onPlainTextToggle}. It used to be a mere starting value over
    * editor-local state, which meant the mode did not survive a remount and nothing outside this
@@ -97,6 +103,7 @@ export interface RichTextEditorProps {
 export function RichTextEditor({
   value,
   onChange,
+  onCanonicalBody,
   plainText = false,
   onPlainTextToggle,
   ariaLabel,
@@ -123,6 +130,8 @@ export function RichTextEditor({
   const debounceRef = useRef<number | undefined>(undefined)
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
+  const onCanonicalBodyRef = useRef(onCanonicalBody)
+  onCanonicalBodyRef.current = onCanonicalBody
   // Read by the imperative `flush()`, which must stay identity-stable (it is a handle method).
   const plainValueRef = useRef(plainValue)
   plainValueRef.current = plainValue
@@ -150,6 +159,13 @@ export function RichTextEditor({
       // Seed the editor with the DISPLAY form (cid: → objectURL); track the CANONICAL value so the
       // external-value effect below never re-sets our own echo (which would fight the cursor).
       created.setHTML(forDisplayHtml(htmlRef.current, resolveRef.current))
+      const canonical = toCanonicalHtml(created.getHTML())
+      // A fake or not-yet-ready engine can report '' after setHTML. Adopting that as the body
+      // wiped drafts on remount. Only take a rewrite the engine actually produced.
+      if (canonical !== htmlRef.current && (canonical !== '' || htmlRef.current === '')) {
+        htmlRef.current = canonical
+        onCanonicalBodyRef.current?.(canonical)
+      }
       lastEmittedRef.current = htmlRef.current
       const onInput = (): void => {
         if (debounceRef.current !== undefined) window.clearTimeout(debounceRef.current)
@@ -176,7 +192,20 @@ export function RichTextEditor({
     })
     return () => {
       cancelled = true
-      if (debounceRef.current !== undefined) window.clearTimeout(debounceRef.current)
+      // Unmount used to drop a pending debounce on the floor. Close then read an empty store body
+      // even though the editor still showed the typed text. Emit only when a keystroke is still
+      // waiting: an unconditional getHTML() on teardown wiped drafts whose fake/unready engine
+      // still reported an empty document.
+      if (engine !== null && debounceRef.current !== undefined) {
+        window.clearTimeout(debounceRef.current)
+        debounceRef.current = undefined
+        const html = toCanonicalHtml(engine.getHTML())
+        htmlRef.current = html
+        lastEmittedRef.current = html
+        onChangeRef.current(html)
+      } else if (debounceRef.current !== undefined) {
+        window.clearTimeout(debounceRef.current)
+      }
       removeListeners?.()
       engine?.destroy()
       if (engineRef.current === engine) engineRef.current = null
@@ -279,7 +308,8 @@ export function RichTextEditor({
   )
 
   const flush = useCallback((): void => {
-    if (debounceRef.current !== undefined) {
+    const pending = debounceRef.current !== undefined
+    if (pending) {
       window.clearTimeout(debounceRef.current)
       debounceRef.current = undefined
     }
@@ -292,7 +322,13 @@ export function RichTextEditor({
     }
     const engine = engineRef.current
     if (engine === null) return
-    emit(toCanonicalHtml(engine.getHTML()))
+    const html = toCanonicalHtml(engine.getHTML())
+    // No pending keystroke and the engine still holds what we last emitted: nothing to collect.
+    // Close used to re-emit Squire's load-time rewrite here and dirty a draft nobody had edited.
+    if (!pending && html === lastEmittedRef.current) return
+    // Same empty-engine guard as mount: a fake getHTML() of '' must not erase a real body.
+    if (html === '' && lastEmittedRef.current !== '') return
+    emit(html)
   }, [emit])
 
   useImperativeHandle(
@@ -300,6 +336,8 @@ export function RichTextEditor({
     () => ({ insertInlineImage, flush, focus: () => engineRef.current?.focus() }),
     [insertInlineImage, flush],
   )
+
+  useEffect(() => registerEditorFlush(flush), [flush])
 
   function splitByImage(files: File[]): { images: File[]; others: File[] } {
     return {

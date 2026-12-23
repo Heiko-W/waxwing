@@ -35,6 +35,7 @@ import {
   serializeDraft,
   toEmailCreate,
 } from './draft-email'
+import { flushOpenEditors } from './editor-flush-registry'
 import { revokeInlineObjectUrls } from './inline-image-registry'
 import { holdUntilParameters } from './scheduled-send'
 import { mailFromParameters, rcptToParameters, readSubmissionExtensions } from './send-options'
@@ -179,6 +180,7 @@ async function resolveFrom(
  * calls surrounding it, whatever the scope later becomes.
  */
 async function flushDraft(db: ReplicaDb, accountId: Id, localId: string): Promise<void> {
+  flushOpenEditors()
   const draft = useComposerStore.getState().drafts.get(localId)
   if (draft === undefined) return
   const existing = await getDraft(db, accountId, localId)
@@ -228,13 +230,19 @@ async function flushDraft(db: ReplicaDb, accountId: Id, localId: string): Promis
     ...(draft.preserveOpenedContent || existing?.preserveOpenedContent
       ? { preserveOpenedContent: true }
       : {}),
+    ...(draft.preserveOpenedFrom ? { preserveOpenedFrom: true } : {}),
   }
   await putDraft(db, row) // durable local write — the crash-safety guarantee
   // Queue the server save only when the Drafts mailbox is known; otherwise the draft is local-only
   // and stays `pending` until a later flush (once the mailbox syncs in).
   const draftsBox = await mailboxByRole(db, accountId, 'drafts')
   if (draftsBox === undefined) return
-  const from = await resolveFrom(db, accountId, content.fromIdentityId)
+  const openedFrom = content.fromIdentityHint
+  const keepOpenedFrom =
+    draft.preserveOpenedFrom && openedFrom !== null && openedFrom !== undefined && openedFrom !== ''
+  const from = keepOpenedFrom
+    ? { name: null, email: openedFrom }
+    : await resolveFrom(db, accountId, content.fromIdentityId)
   const email = toEmailCreate({ draft: content, draftsMailboxId: draftsBox.id, from })
   // Autosave is best-effort by design — but "the local row is written and the server copy is not"
   // is worth one toast, and it used to be an unhandled rejection in the console.
@@ -291,6 +299,7 @@ export async function flushOpenDrafts(
   draftSync: Pick<DraftSync, 'flush'>,
   deadlineMs: number,
 ): Promise<void> {
+  flushOpenEditors()
   const openIds = [...useComposerStore.getState().drafts.keys()]
   const flushed = Promise.allSettled(openIds.map((localId) => draftSync.flush(localId)))
   let timer: ReturnType<typeof setTimeout> | undefined
