@@ -40,11 +40,15 @@ engineStrict: true
 #   undici           jsdom@29.1.1     wants ^7.25.0   -> 7.29.1
 #   fast-uri         ajv@8.20.0       wants ^3.0.1    -> 3.1.8
 #   nanoid           postcss@8.5.16   wants ^3.3.12   -> 3.3.18
-#   postcss          vite@8.1.3       wants ^8.5.16   -> 8.5.23
+#   postcss          vite@8.4.5       wants ^8.5.35   -> 8.5.35
 #   brace-expansion  minimatch@5.1.9  wants ^2.0.1    -> 2.1.7
-#   brace-expansion  minimatch@10.2.5 wants ^5.0.5    -> 5.0.12
+#   brace-expansion  minimatch@11.0.22 wants ^5.1.6   -> 5.1.6
 #   source-map-js    postcss, css-tree wants ^1.2.1  -> 1.2.2
 #   browserslist     @babel/helper-compilation-targets@7.29.7 wants ^4.24.0 -> 4.28.7
+#   parse5           jsdom@29.1.1     wants ^8.0.1    -> 8.1.1
+#   cross-spawn      foreground-child@3.3.1 wants ^7.0.6 -> 7.1.2
+#   terser           vite@8.4.5       wants ^5.16.0   -> 5.51.4
+#   semver           @babel/core@7.29.7 wants ^6.3.1  -> 6.3.2
 #
 # (2026-09-06: fast-uri raised 3.1.5 -> 3.1.6 and browserslist added, both for new advisories; the
 # esbuild note below is no longer an exception.)
@@ -53,12 +57,14 @@ engineStrict: true
 # (2026-10-27: undici and fast-uri raised once more and serialize-javascript added, for workbox-build's
 # copy. dompurify 3.4.17 and vitest 4.1.12 moved in package.json.
 #
-# **vite is deliberately NOT raised, and five development-only alerts stay open because of it.**
-# The alerts want vite >= 8.1.6; that release brings rolldown 1.1.5, which splits the same source
-# into different chunks and takes the initial JavaScript from 295.46 to 310.19 kB gzipped — over the
-# 300 kB budget (measured by changing only that one line; dompurify, vitest and these overrides move
-# it by 0.35 kB at most). They concern vite's dev/preview SERVER, not the bundle that ships. Revisit
-# when a later vite/rolldown stops doing that, or when the budget is argued about on purpose.)
+# vite stayed on 8.1.3 from 2026-10-27 because 8.1.6 split the same source into different chunks and
+# took the initial JavaScript over the 300 kB budget. 8.1.7, 8.2.6 and 8.3.8 still do that
+# (312.92 / 305.42 / 305.59 kB gzipped, measured 2026-12-23 after the DOMPurify bump). 8.4.5 does
+# not: 291.55 kB gzipped, under the budget, and it is the release that closes the remaining Vite
+# advisories including GHSA-p4f5-76q4-ffq7. apps/web therefore moved to ^8.4.5.)
+#
+# (2026-12-23: parse5, cross-spawn, terser, semver@6 and postcss raised inside the ranges their
+# parents already declare. glob and minimatch leave declared ranges — see the note below.)
 #
 # HERE and not `pnpm.overrides` in package.json: pnpm 11 reads its settings from this file, and
 # silently ignores the package.json block — the same trap `allowBuilds` above documents. Verified by
@@ -69,7 +75,7 @@ engineStrict: true
 # rather than forcing a patch inside one — so it needs more than a line.
 #
 # tsup@8.5.1 is still the latest and still declares `esbuild ^0.27.0`, so nothing moved upstream.
-# What changed is the measurement. vite@8.1.3 — the other consumer, and the one that builds the
+# What changed is the measurement. vite@8.4.5 — the other consumer, and the one that builds the
 # shipped bundle — declares esbuild as an OPTIONAL PEER at `^0.27.0 || ^0.28.0` and uses ^0.28.1 in
 # its own devDependencies, so 0.28 is the version vite is developed against. That leaves tsup as the
 # sole objector, and tsup's use of esbuild here is `build:libs` for the three workspace packages.
@@ -81,6 +87,14 @@ engineStrict: true
 # where it surfaces, loudly, before anything ships.
 #
 # Drop this entry the moment tsup declares ^0.28 — it exists to close an alert, not to stay.
+#
+# glob and minimatch (2026-12-23) also leave declared ranges, for the same reason: the patched
+# versions sit outside what the parents still publish, and workbox-build@7.4.1 is still the latest.
+# workbox-build wants `glob ^11.0.1`; the advisories want >=13.0.7 and then >=14.0.6. glob 14 wants
+# `minimatch ^11.0.8`; readdir-glob@3.0.0 still wants `minimatch ^10.2.2`. filelist's minimatch 5
+# line is untouched (`minimatch@10` only). Verified rather than assumed: `pnpm size` (PWA build)
+# and `pnpm release` both succeed on glob 14.0.9 + minimatch 11.0.22, and `pnpm audit` is clean.
+# Drop these two the moment workbox-build and readdir-glob declare the patched majors.
 overrides:
   undici: ^7.30.1
   fast-uri: ^3.1.9
@@ -88,7 +102,13 @@ overrides:
   source-map-js: ^1.2.2
   browserslist: ^4.28.7
   nanoid: ^3.3.18
-  postcss: ^8.5.23
+  postcss: ^8.5.35
   brace-expansion@2: ^2.1.7
-  brace-expansion@5: ^5.0.12
+  brace-expansion@5: ^5.1.6
   esbuild: ^0.28.1
+  parse5: ^8.1.1
+  cross-spawn: ^7.1.2
+  terser: ^5.51.4
+  semver@6: ^6.3.2
+  glob: ^14.0.6
+  minimatch@10: ^11.0.22
