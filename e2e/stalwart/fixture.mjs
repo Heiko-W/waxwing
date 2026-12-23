@@ -543,7 +543,7 @@ async function ensureDirectoryQueries() {
 }
 
 /**
- * Register the app under test as an OAuth client — Stalwart 1.0 only.
+ * Register the app under test as an OAuth client — Stalwart 1.0 and later.
  *
  * **1.0 refuses a client id it has never been told about** ("Unknown client id"), where 0.16 took
  * `waxwing` on faith. An app served from a Stalwart bundle is recognised by its `oauth-client.json`,
@@ -556,14 +556,34 @@ async function ensureDirectoryQueries() {
  * The id and the redirect are the ones the app derives on its own (`auth/oauth.ts`:
  * `applicationClientId` and `applicationRedirectUri`, from `document.baseURI`) — the app origin the
  * setup scripts publish in `STALWART_PUBLIC_URL` plus `/oauth-client.json` and `/oauth/callback`.
- * `firstParty` so the token carries the account's full permissions: without it the self-service
- * registry (`urn:stalwart:jmap`) is missing from the session and the Security section vanishes.
- * The consent screen still appears for it; `signInAtServer` in the tests clicks through.
+ *
+ * **1.0.0:** `firstParty` so the token carries the account's full permissions.
+ * **1.0.3 and later:** `firstParty` on a registered client is retired. An empty `scopes` set may
+ * request only `openid`, so mail scopes are refused with `invalid_scope` and OAuth never reaches
+ * the inbox (measured on v1.3.2, 2026-12-23). The four service scopes plus `security` and
+ * `settings` are what Waxwing asks for; `security`/`settings` put `urn:stalwart:jmap` back on the
+ * session so Account & security still works. `full` is not granted: the E2E client is registered,
+ * not an installed application.
  *
  * Whether the server wants this is read from its own discovery document rather than from a version
- * number. Idempotent per origin, and an origin is added, never replaced: the suites run one after
- * another against volumes that survive between them.
+ * number. Idempotent per origin: an existing client whose scopes are empty is updated, because a
+ * volume that survived a pin bump would otherwise keep the 1.0.0 shape.
  */
+const OAUTH_CLIENT_SCOPES = {
+  mail: true,
+  contacts: true,
+  calendars: true,
+  files: true,
+  security: true,
+  settings: true,
+}
+
+function oauthClientHasScopes(client) {
+  const scopes = client?.scopes
+  if (scopes === undefined || scopes === null || typeof scopes !== 'object') return false
+  return Object.keys(OAUTH_CLIENT_SCOPES).every((scope) => scopes[scope] === true)
+}
+
 async function ensureOAuthClient() {
   const origin = process.env.STALWART_PUBLIC_URL
   if (!origin || origin === BASE_URL) return 'no separate app origin'
@@ -573,25 +593,43 @@ async function ensureOAuthClient() {
   if (discovery.client_id_metadata_document_supported !== true) return 'not applicable'
 
   const clientId = `${origin}/oauth-client.json`
+  const redirectUris = { [`${origin}/oauth/callback`]: true }
   const known = await jmap([['x:OAuthClient/get', { ids: null }, '0']])
-  if ((known.list ?? []).some((client) => client.clientId === clientId)) return 'exists'
+  const existing = (known.list ?? []).find((client) => client.clientId === clientId)
+  if (existing !== undefined) {
+    if (oauthClientHasScopes(existing)) return 'exists'
+    // 1.0.0 has no `scopes` field; an update that names it is ignored or refused, and firstParty
+    // already gave that server full access. Only rewrite when the field is present and short.
+    if (!('scopes' in existing)) return 'exists'
+    const updated = await jmap([
+      [
+        'x:OAuthClient/set',
+        { update: { [existing.id]: { scopes: OAUTH_CLIENT_SCOPES, redirectUris } } },
+        '0',
+      ],
+    ])
+    if (updated.notUpdated?.[existing.id])
+      throw new Error(`OAuth client ${clientId} not updated: ${JSON.stringify(updated)}`)
+    return 'updated'
+  }
 
-  const args = await jmap([
-    [
-      'x:OAuthClient/set',
-      {
-        create: {
-          c: {
-            clientId,
-            description: 'Waxwing e2e',
-            redirectUris: { [`${origin}/oauth/callback`]: true },
-            firstParty: true,
-          },
-        },
-      },
-      '0',
-    ],
-  ])
+  const create = {
+    clientId,
+    description: 'Waxwing e2e',
+    redirectUris,
+    firstParty: true,
+    scopes: OAUTH_CLIENT_SCOPES,
+  }
+  let args = await jmap([['x:OAuthClient/set', { create: { c: create } }, '0']])
+  if (!args.created?.c) {
+    // A server that rejects one of the two shapes still gets the other.
+    const { firstParty: _fp, ...withoutFirstParty } = create
+    args = await jmap([['x:OAuthClient/set', { create: { c: withoutFirstParty } }, '0']])
+  }
+  if (!args.created?.c) {
+    const { scopes: _sc, ...withoutScopes } = create
+    args = await jmap([['x:OAuthClient/set', { create: { c: withoutScopes } }, '0']])
+  }
   if (!args.created?.c)
     throw new Error(`OAuth client ${clientId} not created: ${JSON.stringify(args)}`)
   return 'registered'

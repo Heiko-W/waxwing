@@ -298,7 +298,9 @@ test.describe('M3.7 settings suite', () => {
   test('the quota bar reflects the account allowance (FR-QTA-01)', async ({ page }) => {
     const args = await first<{ list: QuotaRow[] }>(
       alice,
-      [CORE, QUOTA],
+      // Stalwart 1.3 lists a quota only for the data-type capabilities named in `using`
+      // (measured 2026-12-23). Core + quota alone returns an empty list.
+      [CORE, QUOTA, MAIL],
       ['Quota/get', { accountId: aliceAccountId, ids: null }, '0'],
     )
     const octets = args.list.find((row) => row.resourceType === 'octets' && row.hardLimit > 0)

@@ -32,12 +32,17 @@ export const DEFAULT_SCOPES = ['urn:ietf:params:oauth:scope:mail', 'offline_acce
  * Scopes for the parts of the app beyond mail. Requested only from a server that lists them in
  * `scopes_supported` AND identifies the app by a client document (Stalwart 1.0): there the scope set
  * is part of what the user consents to, so it has to name what Waxwing actually uses. A 0.16 token
- * carries the same access whatever is asked, so nothing is added there.
+ * carries the same access whatever is asked, so nothing is added there. From 1.0.3 a scoped token
+ * also needs the Stalwart `security` and `settings` scopes, or Account & security is missing.
  */
 export const EXTRA_SCOPES = [
   'urn:ietf:params:oauth:scope:contacts',
   'urn:ietf:params:oauth:scope:calendars',
   'urn:ietf:params:oauth:scope:files',
+  // Stalwart 1.0.3+: a scoped token without these never sees `urn:stalwart:jmap`, so Account &
+  // security hides itself. 1.0.0 does not advertise them; `withExtraScopes` then adds nothing.
+  'urn:stalwart:oauth:scope:security',
+  'urn:stalwart:oauth:scope:settings',
 ]
 
 /** The file in the Stalwart bundle that names the app to the server (`scripts/release.mjs`). */

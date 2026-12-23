@@ -6,10 +6,11 @@
  * and `shareWith` on any of them is a map from principal id to the rights granted.
  *
  * **Measured against Stalwart 0.16, and the measurement changed the code.** RFC 9670 §2.3 defines
- * a `name` filter condition; Stalwart returns an EMPTY result for it. `text` and `email` both
- * work — `text` as a substring match, `email` as an exact one. A picker built on `name` because
- * the RFC lists it would look like a search box that finds nobody, with a 200 and no error to say
- * why. {@link principalSearchFilter} exists so that mistake has one place to not be made.
+ * a `name` filter condition; Stalwart 0.16 and 1.0 return an EMPTY result for a short name
+ * (`name` there is an exact address match). From 1.1.1 `name` matches whole words, but 0.16.27
+ * is still supported, so a picker built on `name` would still find nobody there. `text` and
+ * `email` work on every supported server. {@link principalSearchFilter} exists so that choice
+ * has one place to be made.
  */
 
 import type {
@@ -99,20 +100,23 @@ export type PrincipalQueryResponse = QueryResponse
  *
  * `text` rather than `name`: measured against Stalwart 0.16, `name` matches only the FULL login
  * address (`{name:"bob@waxwing.test"}` → the hit, `{name:"alice"}` → nothing) while `text` searches
- * the name, the description and the address together. An empty query returns `null` — "no filter" —
- * which lists everyone the account may see, and is the right starting state for a picker.
+ * the name, the description and the address together. From 1.1.1 `name` also matches a short
+ * name, and `text` matches a full address; 0.16.27 still needs `text` for a short name, so this
+ * function keeps sending `text`. An empty query returns `null` — "no filter" — which lists
+ * everyone the account may see, and is the right starting state for a picker.
  *
  * **It matches WHOLE WORDS, not prefixes, and a caller has to design around that** (re-measured
- * against v0.16.18 on 2026-08-21, correcting an earlier note here that called it a substring match):
+ * against v0.16.18 on 2026-08-21, correcting an earlier note here that called it a substring match;
+ * the whole-word rule still holds on v1.3.2):
  * ```
  * text:"Baker" → [c]     text:"bak"  → []      text:"bak*" → []
  * text:"alice" → [b]     text:"ali"  → []      text:"b*"   → []
  * text:"carol chen" → [d]   (several words AND together)
- * text:"bob@waxwing.test" → []   (the address is tokenised; the whole of it matches nothing)
+ * text:"bob@waxwing.test" → [] on 0.16 / 1.0; → [c] on 1.3.2
  * ```
  * So an as-you-type search stays empty until a complete word has been typed, and then answers. No
- * wildcard syntax is accepted. `{email:"bob@waxwing.test"}` is an exact match and is the way to
- * find someone by an address typed in full.
+ * wildcard syntax is accepted. `{email:"bob@waxwing.test"}` is an exact match and is the portable
+ * way to find someone by an address typed in full.
  */
 export function principalSearchFilter(query: string): PrincipalFilterCondition | null {
   const trimmed = query.trim()

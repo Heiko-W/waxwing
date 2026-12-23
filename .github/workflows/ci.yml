@@ -126,19 +126,23 @@ jobs:
           path: e2e/playwright-report/
           retention-days: 7
 
-  # The SAME gate against the other supported server — TEMPORARY (ADR-048).
+  # The SAME gate against the other supported server (ADR-048, ADR-051).
   #
-  # Waxwing supports Stalwart 1.0 and 0.16.27, and the fixture default is 1.0.0, so the job above says
-  # nothing about 0.16: an Application field, a wire format or an error name that changed between the
-  # two would pass here and break an operator who has not migrated yet. Stalwart 1.0 changed eight
-  # things a client sees without naming them in its release notes; a gate that tests only one side of
-  # that is a gate that tells half the story. `WAXWING_STALWART_TAG` is the fixture's own switch
-  # (e2e/stalwart/docker-compose.yml), nothing else differs.
+  # Waxwing supports Stalwart 1.3.2 and 0.16.27, and the fixture default is 1.3.2, so the job above
+  # says nothing about 0.16: an Application field, a wire format or an error name that changed
+  # between the two would pass here and break an operator who has not migrated yet. Stalwart 1.0
+  # changed eight things a client sees without naming them in its release notes; a gate that tests
+  # only one side of that is a gate that tells half the story. `WAXWING_STALWART_TAG` is the
+  # fixture's own switch (e2e/stalwart/docker-compose.yml), nothing else differs.
   #
   # A job of its own and not a matrix over the job above, on purpose: a matrix renames the job
-  # ("e2e (…, v1.0.0-alpine)"), and the ruleset on `main` requires the check by its current name.
-  # This one is therefore informative until someone adds it to the ruleset. REMOVE it, and
-  # `WAXWING_STALWART_TAG`'s second value, when 0.16 is no longer supported.
+  # ("e2e (…, v1.3.2-alpine)"), and a required check is named. This one is therefore informative
+  # until someone adds it to the ruleset. REMOVE it, and `WAXWING_STALWART_TAG`'s second value,
+  # when 0.16 is no longer supported.
+  #
+  # `latest` is deliberately NOT a job here. A floating tag that breaks would fail every pull
+  # request for a server nobody pinned; the scheduled `stalwart-compat.yml` run is that check,
+  # and it is allowed to go red without blocking a merge.
   e2e-stalwart-0-16:
     name: e2e (Stalwart 0.16.27)
     runs-on: ubuntu-latest

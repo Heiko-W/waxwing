@@ -9,8 +9,8 @@
 # ./fixture.mjs (compose up -> wait healthy -> provision accounts -> smoke check).
 #
 # Both variants sit behind compose *profiles*, so a bare `docker compose up` starts nothing
-# by accident — you must select `dev` (the pinned v0.16 baseline) or `main` (compat). They
-# share the host port, so exactly one runs at a time.
+# by accident — you must select `dev` (the pinned baseline, currently v1.3.2) or `main`
+# (`latest`, for a manual compat run). They share the host port, so exactly one runs at a time.
 
 name: waxwing-stalwart
 
@@ -41,12 +41,17 @@ x-stalwart-common: &stalwart-common
     start_period: 5s
 
 services:
-  # Pinned baseline — NFR-COMPAT-02 (Stalwart v1.0 and v0.16.27, ADR-048). What dev + CI test against.
-  # The default is the NEWER of the two. The other is one variable away:
+  # Pinned baseline — NFR-COMPAT-02 (Stalwart v1.3.2 and v0.16.27, ADR-048, ADR-051). What dev + CI
+  # test against. The default is the current stable 1.3.x. The other supported server is one
+  # variable away:
   #     WAXWING_STALWART_TAG=v0.16.27-alpine pnpm verify:e2e
   # (any tag of stalwartlabs/stalwart works). Both are green on the same suites; that is the claim.
-  # If the -alpine tag ever misbehaves, swap to the non-alpine one (e.g. v1.0.0) and note it in
+  # If the -alpine tag ever misbehaves, swap to the non-alpine one (e.g. v1.3.2) and note it in
   # README.md; the fixture is otherwise identical.
+  #
+  # v1.0.0 is no longer a regular CI pin (ADR-051). It was the 1.x baseline from 2026-10-27; 1.3.2
+  # is the current stable of that line, and a 1.0 → 1.3 upgrade is not the one-way data copy that
+  # keeps 0.16.27 supported. `latest` is the scheduled compat job, not a pull-request gate.
   #
   # Raised 0.16.14 -> 0.16.18 on 2026-08-21 (finding I-1). The pin had fallen BEHIND the
   # production server, and not harmlessly: 0.16.16 added `urn:ietf:params:jmap:emailpush`,
@@ -71,10 +76,14 @@ services:
   # without a client change. v0.16.26 touched `Mailbox/set` (re-parenting under a same-named sibling
   # is allowed; case-only renames are said to be refused with `alreadyExists`) — probed by hand:
   # a case-only rename of a lone folder is still accepted, and re-parenting works.
+  # Raised the DEFAULT to 1.3.2 on 2026-12-23. `Principal/query` `name:"bob"` finds Bob from 1.1.1
+  # (the client still sends `text`, which 0.16.27 needs); a container restart takes ~31 s, so the
+  # push reconnect budget is 90 s; registered OAuth clients need explicit scopes from 1.0.3;
+  # the login page loads `/ui-…` assets that the E2E proxy must forward. See ADR-051.
   stalwart:
     <<: *stalwart-common
     profiles: [dev]
-    image: stalwartlabs/stalwart:${WAXWING_STALWART_TAG:-v1.0.0-alpine}
+    image: stalwartlabs/stalwart:${WAXWING_STALWART_TAG:-v1.3.2-alpine}
     container_name: waxwing-stalwart-dev
     # A real DNS-shaped hostname, and it is load-bearing for Web Push on Safari. Stalwart's VAPID
     # `sub` claim falls back to `mailto:postmaster@{hostname}`, and without this the hostname is the
@@ -105,8 +114,11 @@ services:
     tmpfs:
       - /var/log/stalwart:uid=2000,gid=2000,mode=0755
 
-  # Non-blocking compatibility target for the scheduled compat job (wired in P0.5). Tracks
-  # the latest published Stalwart. Never runs by default — only with `--profile main`.
+  # Compatibility target for the scheduled compat job (`.github/workflows/stalwart-compat.yml`).
+  # Tracks the latest published Stalwart. Never runs by default — only with `--profile main`.
+  # The scheduled job itself sets `WAXWING_STALWART_TAG=latest` on the `dev` profile, because
+  # `pnpm verify:e2e` brings that profile up; this service is the same image for a manual
+  # `pnpm e2e:server:main`.
   stalwart-main:
     <<: *stalwart-common
     profiles: [main]

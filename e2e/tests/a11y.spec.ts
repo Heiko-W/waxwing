@@ -53,6 +53,16 @@ async function login(page: Page): Promise<void> {
 async function setTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
   await page.evaluate((value) => document.documentElement.setAttribute('data-theme', value), theme)
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+  // The primary button transitions `background-color` for 120ms and does not transition `color`.
+  // Switching to dark therefore paints dark label text on the still-light fill (measured 2.88:1)
+  // until the fill arrives. axe is right to fail that frame; the question this sweep asks is the
+  // settled theme, the same wait the command-palette scan already makes for overlay opacity.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => {
+      const iterations = animation.effect?.getComputedTiming().iterations
+      return iterations === Number.POSITIVE_INFINITY || animation.playState !== 'running'
+    }),
+  )
 }
 
 interface Violation {

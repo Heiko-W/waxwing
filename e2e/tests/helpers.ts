@@ -71,6 +71,15 @@ export async function signInAtServer(
   await username.fill(credentials.user)
   await page.locator('#password').fill(credentials.pass)
   await page.locator('#login-form button[type="submit"]').click()
+  // 1.0.0 asked for consent BEFORE the password. From 1.0.1 the consent screen follows sign-in
+  // (measured again on v1.3.2). Accept it when it appears; a client the account already granted
+  // skips the screen and the wait times out without failing the sign-in.
+  try {
+    await allow.waitFor({ state: 'visible', timeout: 10_000 })
+    await allow.click()
+  } catch {
+    // Already redirected back to the app.
+  }
 }
 
 /**

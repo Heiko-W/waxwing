@@ -267,7 +267,7 @@ waxwing/
 | Unit | Vitest | sync engine (state strings, conflict/replay), JMAP client (chunking, back-refs), sanitizer pipeline, JSContact↔vCard |
 | Component | Vitest + Testing Library | composer, list virtualization, a11y (axe) |
 | E2E | Playwright + Stalwart in Docker | login (OAuth + Basic), send/receive round-trip, push updates, offline outbox (network throttling), PWA install/manifest |
-| Compat | **not built** | intended as a scheduled matrix (latest Stalwart + `main`, Cyrus smoke). The `main` fixture profile exists (`e2e/stalwart/`), no workflow has a `schedule:` trigger, and Cyrus is blocked on there being no container image. Recorded as unbuilt rather than planned, because it has read as planned since P0.5 |
+| Compat | GitHub Actions, weekly | `stalwart-compat.yml` runs `pnpm verify:e2e` against `stalwartlabs/stalwart:latest`. Not a pull-request check: a broken `latest` fails the scheduled run and does not block a merge. Cyrus smoke is still blocked — no container image exists. |
 | CSS (static) | Vitest, Node project | token references resolve, theme blocks agree, focus outlines are never suppressed without a replacement or a reasoned exemption (ADR-015) |
 
 **Stylesheet tests read from disk, so they run in the Node project, not jsdom.**
@@ -282,7 +282,7 @@ why every defect in that class so far was found by a person reading a stylesheet
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Stalwart pre-1.0 config/schema churn (v1.0 expected ~Oct 2026) | deploy docs break | **baseline is v0.16** (the only line testable today, NFR-COMPAT-02); pin the tested version in CI, additionally smoke-test against Stalwart `main`; raise the baseline to v1.0 only if it ships changes Waxwing needs |
+| Stalwart config/schema churn | deploy docs and the client break without a changelog line | **baselines are v1.3.2 and v0.16.27** (NFR-COMPAT-02, ADR-051); pin those versions in CI, and run a weekly non-blocking gate against `latest` |
 | JMAP Calendars still an IETF draft | V2 calendar rework | V1 ships without calendar (by design); Contacts is a published RFC (9610) — safe |
 | No prior art for JS JMAP-over-WebSocket | unknown edge cases | build on SSE first (proven), add RFC 8887 as enhancement; it's a small framed protocol |
 | Safari/iOS PWA limits (push only when installed, storage eviction) | degraded iOS UX | `storage.persist()`, in-app install guidance, EventSource fallback while open |

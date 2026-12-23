@@ -217,7 +217,9 @@ describe.skipIf(!AVAILABLE)('SP.3 · push transports ↔ live Stalwart fixture',
 
         // 2) Restart Stalwart mid-channel; the channel must reconnect on its own.
         console.log(`[SP.3] ${name}: restarting ${CONTAINER} ...`)
-        const reconnected = waitForReconnect(channel, 40_000)
+        // 1.3.2 takes ~31 s to answer after `docker restart` (measured 2026-12-23). Full-jitter
+        // backoff can then wait up to 30 s more, so 40 s was a race the older, faster boots hid.
+        const reconnected = waitForReconnect(channel, 90_000)
         restartFixture()
         await reconnected
         console.log(`[SP.3] ${name}: reconnected`)
@@ -232,7 +234,7 @@ describe.skipIf(!AVAILABLE)('SP.3 · push transports ↔ live Stalwart fixture',
       } finally {
         channel.close()
       }
-    }, 90_000)
+    }, 150_000)
   }
 })
 
