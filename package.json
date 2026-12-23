@@ -1,6 +1,6 @@
 {
   "name": "waxwing",
-  "version": "0.26.2",
+  "version": "0.26.3",
   "private": true,
   "type": "module",
   "description": "A serverless (static-only) webmail client for JMAP.",
