@@ -2235,5 +2235,8 @@
       "title": "Condivisi con me",
       "open": "Apri i file che {{name}} ha condiviso con te"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — casella di esempio per {{user}}. Non è una casella reale. Le modifiche restano in questo browser e spariscono al ricaricamento. Accedi con quel nome utente e una password qualsiasi."
   }
 }

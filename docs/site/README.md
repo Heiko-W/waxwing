@@ -12,3 +12,7 @@ why they are WebP.
 
 No generator, no theme, no build step: for four sections, a toolchain costs more to keep alive
 than it saves. Preview it with any static server, e.g. `python3 -m http.server -d docs/site`.
+
+The live demo is **not** stored in this directory. `.github/workflows/pages.yml` builds it with
+`pnpm build:demo` and publishes it at `/demo/`. Locally: `pnpm build:demo && pnpm preview:demo`.
+The sample mailbox is recorded from the Stalwart fixture (`pnpm e2e:server && pnpm demo:record`).

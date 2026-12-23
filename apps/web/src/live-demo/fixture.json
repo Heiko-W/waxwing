@@ -1,0 +1,1622 @@
+{
+  "recordedAt": "2026-12-23T13:34:53.964Z",
+  "source": "Stalwart test fixture (e2e/stalwart), alice@waxwing.test",
+  "session": {
+    "capabilities": {
+      "urn:ietf:params:jmap:core": {
+        "maxSizeUpload": 50000000,
+        "maxConcurrentUpload": 4,
+        "maxSizeRequest": 10000000,
+        "maxConcurrentRequests": 4,
+        "maxCallsInRequest": 16,
+        "maxObjectsInGet": 500,
+        "maxObjectsInSet": 500,
+        "collationAlgorithms": ["i;ascii-numeric", "i;ascii-casemap", "i;unicode-casemap"]
+      },
+      "urn:ietf:params:jmap:mail": {},
+      "urn:ietf:params:jmap:contacts": {},
+      "urn:ietf:params:jmap:contacts:parse": {},
+      "urn:ietf:params:jmap:submission": {},
+      "urn:ietf:params:jmap:vacationresponse": {},
+      "urn:ietf:params:jmap:blob": {},
+      "urn:ietf:params:jmap:quota": {}
+    },
+    "accounts": {
+      "b": {
+        "name": "alice@waxwing.test",
+        "isPersonal": true,
+        "isReadOnly": false,
+        "accountCapabilities": {
+          "urn:ietf:params:jmap:mail": {
+            "maxMailboxesPerEmail": 100,
+            "maxMailboxDepth": 10,
+            "maxSizeMailboxName": 255,
+            "maxSizeAttachmentsPerEmail": 50000000,
+            "emailQuerySortOptions": [
+              "receivedAt",
+              "size",
+              "from",
+              "to",
+              "subject",
+              "sentAt",
+              "hasKeyword",
+              "allInThreadHaveKeyword",
+              "someInThreadHaveKeyword"
+            ],
+            "mayCreateTopLevelMailbox": true
+          },
+          "urn:ietf:params:jmap:submission": {
+            "maxDelayedSend": 2592000,
+            "submissionExtensions": {
+              "FUTURERELEASE": [],
+              "SIZE": [],
+              "DSN": [],
+              "DELIVERYBY": [],
+              "MT-PRIORITY": ["MIXER"],
+              "REQUIRETLS": []
+            }
+          },
+          "urn:ietf:params:jmap:vacationresponse": {},
+          "urn:ietf:params:jmap:contacts": {
+            "maxAddressBooksPerCard": 10,
+            "mayCreateAddressBook": true
+          },
+          "urn:ietf:params:jmap:contacts:parse": {},
+          "urn:ietf:params:jmap:blob": {
+            "maxSizeBlobSet": 7499488,
+            "maxDataSources": 16,
+            "supportedTypeNames": [
+              "Email",
+              "Thread",
+              "SieveScript",
+              "CalendarEvent",
+              "ContactCard"
+            ],
+            "supportedDigestAlgorithms": ["sha", "sha-256", "sha-512"]
+          },
+          "urn:ietf:params:jmap:quota": {}
+        }
+      }
+    },
+    "primaryAccounts": {
+      "urn:ietf:params:jmap:mail": "b",
+      "urn:ietf:params:jmap:submission": "b",
+      "urn:ietf:params:jmap:vacationresponse": "b",
+      "urn:ietf:params:jmap:contacts": "b",
+      "urn:ietf:params:jmap:contacts:parse": "b",
+      "urn:ietf:params:jmap:blob": "b",
+      "urn:ietf:params:jmap:quota": "b"
+    },
+    "username": "alice@waxwing.test",
+    "apiUrl": "/jmap/",
+    "downloadUrl": "/jmap/download/{accountId}/{blobId}/{name}?accept={type}",
+    "uploadUrl": "/jmap/upload/{accountId}/",
+    "eventSourceUrl": "/jmap/eventsource/?types={types}&closeafter={closeafter}&ping={ping}",
+    "state": "34a7ab27"
+  },
+  "accountId": "b",
+  "mailboxes": {
+    "accountId": "b",
+    "state": "shm",
+    "list": [
+      {
+        "id": "h",
+        "name": "Archive",
+        "parentId": null,
+        "role": "archive",
+        "sortOrder": 0,
+        "isSubscribed": false,
+        "totalEmails": 1,
+        "unreadEmails": 0,
+        "totalThreads": 1,
+        "unreadThreads": 0,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "i",
+        "name": "Bulk",
+        "parentId": null,
+        "role": null,
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 0,
+        "unreadEmails": 0,
+        "totalThreads": 0,
+        "unreadThreads": 0,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "b",
+        "name": "Deleted Items",
+        "parentId": null,
+        "role": "trash",
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 1,
+        "unreadEmails": 0,
+        "totalThreads": 1,
+        "unreadThreads": 0,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "c",
+        "name": "Junk Mail",
+        "parentId": null,
+        "role": "junk",
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 1,
+        "unreadEmails": 1,
+        "totalThreads": 1,
+        "unreadThreads": 1,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "e",
+        "name": "Sent Items",
+        "parentId": null,
+        "role": "sent",
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 1,
+        "unreadEmails": 0,
+        "totalThreads": 1,
+        "unreadThreads": 0,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "a",
+        "name": "Inbox",
+        "parentId": null,
+        "role": "inbox",
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 8,
+        "unreadEmails": 3,
+        "totalThreads": 6,
+        "unreadThreads": 3,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      },
+      {
+        "id": "d",
+        "name": "Drafts",
+        "parentId": null,
+        "role": "drafts",
+        "sortOrder": 0,
+        "isSubscribed": true,
+        "totalEmails": 1,
+        "unreadEmails": 0,
+        "totalThreads": 1,
+        "unreadThreads": 0,
+        "myRights": {
+          "mayReadItems": true,
+          "mayAddItems": true,
+          "mayRemoveItems": true,
+          "maySetSeen": true,
+          "maySetKeywords": true,
+          "mayCreateChild": true,
+          "mayRename": true,
+          "maySubmit": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      }
+    ],
+    "notFound": []
+  },
+  "emails": {
+    "accountId": "b",
+    "state": "shm",
+    "list": [
+      {
+        "id": "eyyaaabgg",
+        "blobId": "cbuobycfydvrljk1rywkbjj2x1kjbbojinwua02o73bvgvflan0paaiayyeq",
+        "threadId": "bgg",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 424,
+        "receivedAt": "2026-12-20T09:00:00Z",
+        "messageId": ["q3-3@waxwing.test"],
+        "inReplyTo": ["q3-2@waxwing.test"],
+        "references": ["q3-1@waxwing.test", "q3-2@waxwing.test"],
+        "sender": null,
+        "from": [
+          {
+            "name": "Bob Baker",
+            "email": "bob@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Re: Q3 planning sync",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "I booked the room for Thursday. Agenda is in the invite.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "I booked the room for Thursday. Agenda is in the invite."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cfuobycfydvrljk1rywkbjj2x1kjbbojinwua02o73bvgvflan0paaiayye3aary",
+            "size": 56,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cfuobycfydvrljk1rywkbjj2x1kjbbojinwua02o73bvgvflan0paaiayye3aary",
+            "size": 56,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "ey2aaabgh",
+        "blobId": "cbdaw91zgu3rqvsvpk0yqkpg391ehwaw0xlflchq0asr91nndcnlwaiay2eq",
+        "threadId": "bgh",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "wlivedemo": true
+        },
+        "size": 432,
+        "receivedAt": "2026-12-20T08:00:00Z",
+        "messageId": ["18f3e56401004745.9d8c6a29f358d8bd.23b7d67878881259@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Carol Chen",
+            "email": "carol@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Lunch on Thursday?",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Are you free for lunch on Thursday? The cafe by the station is quiet enough to talk.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Are you free for lunch on Thursday? The cafe by the station is quiet enough to talk."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cjdaw91zgu3rqvsvpk0yqkpg391ehwaw0xlflchq0asr91nndcnlwaiay2e0sasx",
+            "size": 84,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cjdaw91zgu3rqvsvpk0yqkpg391ehwaw0xlflchq0asr91nndcnlwaiay2e0sasx",
+            "size": 84,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "ezaaaabgi",
+        "blobId": "cang2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazaeq",
+        "threadId": "bgi",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "wlivedemo": true
+        },
+        "size": 1139,
+        "receivedAt": "2026-12-20T07:00:00Z",
+        "messageId": ["18f3e5640106d1a1.b020d40f0dd0636.4564a0c37ca60821@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Waxwing Weekly",
+            "email": "weekly@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Waxwing Weekly — issue 42",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Waxwing Weekly, issue 42. This message is HTML; a plain-text part is included.",
+        "bodyValues": {
+          "1": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Waxwing Weekly, issue 42. This message is HTML; a plain-text part is included."
+          },
+          "2": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "<html><body>\n<h1>Waxwing Weekly</h1>\n<p>This newsletter carries a remote image. The reader blocks it until you choose to load it.</p>\n<img src=\"https://example.invalid/tracker.png\" alt=\"remote tracker pixel\">\n<p>Issue 42 — sample data recorded from the Stalwart test server.</p>\n</body></html>"
+          }
+        },
+        "textBody": [
+          {
+            "partId": "1",
+            "blobId": "cing2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazaezqbcr",
+            "size": 78,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "2",
+            "blobId": "cing2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazae3ubn3ai",
+            "size": 300,
+            "name": null,
+            "type": "text/html",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "eyyaaabgj",
+        "blobId": "cbbmn2g9sqft9mjv2p97xr9rekfvalgsd03bzwgjag2ztbkwreno7aiazeeq",
+        "threadId": "bgg",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 405,
+        "receivedAt": "2026-12-20T06:00:00Z",
+        "messageId": ["q3-2@waxwing.test"],
+        "inReplyTo": ["q3-1@waxwing.test"],
+        "references": ["q3-1@waxwing.test"],
+        "sender": null,
+        "from": [
+          {
+            "name": "Carol Chen",
+            "email": "carol@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Re: Q3 planning sync",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Thursday works for me. I will bring the draft numbers.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Thursday works for me. I will bring the draft numbers."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cfbmn2g9sqft9mjv2p97xr9rekfvalgsd03bzwgjag2ztbkwreno7aiazee01arw",
+            "size": 54,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cfbmn2g9sqft9mjv2p97xr9rekfvalgsd03bzwgjag2ztbkwreno7aiazee01arw",
+            "size": 54,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "eyyaaabgk",
+        "blobId": "cd9ivvsxbzptjmeoapap7hv93qfcgkfrsoe2vbrr2fmi9grtrxarcaiazieq",
+        "threadId": "bgg",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 334,
+        "receivedAt": "2026-12-20T05:00:00Z",
+        "messageId": ["q3-1@waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Bob Baker",
+            "email": "bob@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Q3 planning sync",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Can we meet this week to plan Q3? I have a draft outline.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Can we meet this week to plan Q3? I have a draft outline."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "ch9ivvsxbzptjmeoapap7hv93qfcgkfrsoe2vbrr2fmi9grtrxarcaiaziezkarz",
+            "size": 57,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "ch9ivvsxbzptjmeoapap7hv93qfcgkfrsoe2vbrr2fmi9grtrxarcaiaziezkarz",
+            "size": 57,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "ezmaaabgl",
+        "blobId": "cbnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazmeq",
+        "threadId": "bgl",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasattachment": true,
+          "$flagged": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 1517,
+        "receivedAt": "2026-12-20T04:00:00Z",
+        "messageId": ["18f3e5640111e996.bceaf7e9956decf0.86bd977777c9e459@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Bob Baker",
+            "email": "bob@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Quarterly report (PDF)",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": true,
+        "preview": "The quarterly report is attached.",
+        "bodyValues": {
+          "1": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "The quarterly report is attached."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "1",
+            "blobId": "cfnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazme1qazb",
+            "size": 33,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "1",
+            "blobId": "cfnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazme1qazb",
+            "size": 33,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": [
+          {
+            "partId": "2",
+            "blobId": "cnnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazme2obpmau",
+            "size": 546,
+            "name": "quarterly-report.pdf",
+            "type": "application/pdf",
+            "charset": null,
+            "disposition": "attachment",
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ]
+      },
+      {
+        "id": "ezqaaabgm",
+        "blobId": "ccgegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqeq",
+        "threadId": "bgm",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 1244,
+        "receivedAt": "2026-12-20T03:00:00Z",
+        "messageId": ["18f3e5640116dc9f.671945c9c73a7313.23b7d67878881259@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Carol Chen",
+            "email": "carol@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Fwd: the original quarterly figures",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": true,
+        "preview": "Forwarding the original message as an attachment.",
+        "bodyValues": {
+          "1": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Forwarding the original message as an attachment."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "1",
+            "blobId": "cggegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqe3qazr",
+            "size": 49,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "1",
+            "blobId": "cggegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqe3qazr",
+            "size": 49,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": [
+          {
+            "partId": "2",
+            "blobId": "cogegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqe02boeam",
+            "size": 329,
+            "name": "original.eml",
+            "type": "message/rfc822",
+            "charset": null,
+            "disposition": "attachment",
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ]
+      },
+      {
+        "id": "ezuaaabgn",
+        "blobId": "cdmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazueq",
+        "threadId": "bgn",
+        "mailboxIds": {
+          "a": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "wlivedemo": true
+        },
+        "size": 994,
+        "receivedAt": "2026-12-20T02:00:00Z",
+        "messageId": ["18f3e564011bdb80.4275f6360e850be6.4178b8ef903592a5@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "security@bank.example",
+            "email": "mallory@evil.example"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Your account needs verification",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Please confirm your account at https://bank.example/account",
+        "bodyValues": {
+          "1": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Please confirm your account at https://bank.example/account"
+          },
+          "2": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "<p>Please confirm your account:</p><p><a href=\"https://paypa1-secure.example/login\">https://bank.example/account</a></p><p>Or read <a href=\"https://example.invalid/handbook\">the Waxwing handbook</a>.</p>"
+          }
+        },
+        "textBody": [
+          {
+            "partId": "1",
+            "blobId": "chmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazueyobb9",
+            "size": 59,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "2",
+            "blobId": "clmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazue0gbovae",
+            "size": 203,
+            "name": null,
+            "type": "text/html",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "ezyaaabgo",
+        "blobId": "cbxwpazc297bwu37kag20ymqkdbsxgqrcmkzjgwdknlv3f0qlq1x1aiazyeq",
+        "threadId": "bgo",
+        "mailboxIds": {
+          "e": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 403,
+        "receivedAt": "2026-12-20T01:00:00Z",
+        "messageId": ["18f3e564011eed81.668e218f3b4ee6fe.167fcdeb7303619a@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Bob Baker",
+            "email": "bob@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Notes from Monday",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Here are the notes from Monday. Folder switching should show this in Sent.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Here are the notes from Monday. Folder switching should show this in Sent."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cfxwpazc297bwu37kag20ymqkdbsxgqrcmkzjgwdknlv3f0qlq1x1aiazye2sask",
+            "size": 74,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cfxwpazc297bwu37kag20ymqkdbsxgqrcmkzjgwdknlv3f0qlq1x1aiazye2sask",
+            "size": 74,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "ez2aaabgp",
+        "blobId": "cbcearwct2drtfoxuvicmefj9fm1yfqdczlyofvw1izcmfjgmnaoeaiaz2eq",
+        "threadId": "bgp",
+        "mailboxIds": {
+          "h": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 391,
+        "receivedAt": "2026-12-20T00:00:00Z",
+        "messageId": ["18f3e56401217d7e.8e7026d5215f2ee4.4564a0c37ca60821@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Carol Chen",
+            "email": "carol@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Archived: office move",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "The office move is done. This message lives in Archive.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "The office move is done. This message lives in Archive."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cfcearwct2drtfoxuvicmefj9fm1yfqdczlyofvw1izcmfjgmnaoeaiaz2e0aarx",
+            "size": 55,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cfcearwct2drtfoxuvicmefj9fm1yfqdczlyofvw1izcmfjgmnaoeaiaz2e0aarx",
+            "size": 55,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "e7aaaabgq",
+        "blobId": "ccyk3ow0rocgmv0thle9fdc2dki2txenw9dhwfl0hfjtisitkmwsyaia7aeq",
+        "threadId": "bgq",
+        "mailboxIds": {
+          "d": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$draft": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 361,
+        "receivedAt": "2026-12-19T23:00:00Z",
+        "messageId": ["18f3e56401241e36.7cec2a7005387fc8.86bd977777c9e459@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Carol Chen",
+            "email": "carol@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Draft: Friday agenda",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "Still writing this agenda.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "Still writing this agenda."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cgyk3ow0rocgmv0thle9fdc2dki2txenw9dhwfl0hfjtisitkmwsyaia7ae21aq7",
+            "size": 26,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cgyk3ow0rocgmv0thle9fdc2dki2txenw9dhwfl0hfjtisitkmwsyaia7ae21aq7",
+            "size": 26,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "e7eaaabgr",
+        "blobId": "cc0ptwhbvkz2fo9n0rf0fvtegkahm9xmyf3ra12pqa7pr1ro9jsa1aia7eeq",
+        "threadId": "bgr",
+        "mailboxIds": {
+          "b": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "$seen": true,
+          "wlivedemo": true
+        },
+        "size": 361,
+        "receivedAt": "2026-12-19T22:00:00Z",
+        "messageId": ["18f3e564012691eb.b26a77372114da53.934f224da5ec3e34@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Bob Baker",
+            "email": "bob@waxwing.test"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "Old invitation",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "This invitation was moved to Trash.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "This invitation was moved to Trash."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "cg0ptwhbvkz2fo9n0rf0fvtegkahm9xmyf3ra12pqa7pr1ro9jsa1aia7ee2mard",
+            "size": 35,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "cg0ptwhbvkz2fo9n0rf0fvtegkahm9xmyf3ra12pqa7pr1ro9jsa1aia7ee2mard",
+            "size": 35,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      },
+      {
+        "id": "e7iaaabgs",
+        "blobId": "cdsbevodtrbdms17oni2wf9fsri1rnpesmrehmvbdt9pq1simw79saia7ieq",
+        "threadId": "bgs",
+        "mailboxIds": {
+          "c": true
+        },
+        "keywords": {
+          "$hasnoattachment": true,
+          "wlivedemo": true
+        },
+        "size": 400,
+        "receivedAt": "2026-12-19T21:00:00Z",
+        "messageId": ["18f3e5640128ca4a.a47954a347ba7171.23b7d67878881259@mail.waxwing.test"],
+        "inReplyTo": null,
+        "references": null,
+        "sender": null,
+        "from": [
+          {
+            "name": "Prize Desk",
+            "email": "prize@spam.example"
+          }
+        ],
+        "to": [
+          {
+            "name": "Alice Anderson",
+            "email": "alice@waxwing.test"
+          }
+        ],
+        "cc": null,
+        "bcc": null,
+        "replyTo": null,
+        "subject": "You have won a prize",
+        "sentAt": "2026-12-23T13:34:53Z",
+        "hasAttachment": false,
+        "preview": "This sample junk message is here so the Junk folder is not empty.",
+        "bodyValues": {
+          "0": {
+            "isEncodingProblem": false,
+            "isTruncated": false,
+            "value": "This sample junk message is here so the Junk folder is not empty."
+          }
+        },
+        "textBody": [
+          {
+            "partId": "0",
+            "blobId": "chsbevodtrbdms17oni2wf9fsri1rnpesmrehmvbdt9pq1simw79saia7ie21asb",
+            "size": 65,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "htmlBody": [
+          {
+            "partId": "0",
+            "blobId": "chsbevodtrbdms17oni2wf9fsri1rnpesmrehmvbdt9pq1simw79saia7ie21asb",
+            "size": 65,
+            "name": null,
+            "type": "text/plain",
+            "charset": "utf-8",
+            "disposition": null,
+            "cid": null,
+            "language": null,
+            "location": null,
+            "subParts": null
+          }
+        ],
+        "attachments": []
+      }
+    ],
+    "notFound": []
+  },
+  "threads": {
+    "accountId": "b",
+    "state": "shm",
+    "list": [
+      {
+        "id": "bgg",
+        "emailIds": ["eyyaaabgk", "eyyaaabgj", "eyyaaabgg"]
+      },
+      {
+        "id": "bgh",
+        "emailIds": ["ey2aaabgh"]
+      },
+      {
+        "id": "bgi",
+        "emailIds": ["ezaaaabgi"]
+      },
+      {
+        "id": "bgl",
+        "emailIds": ["ezmaaabgl"]
+      },
+      {
+        "id": "bgm",
+        "emailIds": ["ezqaaabgm"]
+      },
+      {
+        "id": "bgn",
+        "emailIds": ["ezuaaabgn"]
+      },
+      {
+        "id": "bgo",
+        "emailIds": ["ezyaaabgo"]
+      },
+      {
+        "id": "bgp",
+        "emailIds": ["ez2aaabgp"]
+      },
+      {
+        "id": "bgq",
+        "emailIds": ["e7aaaabgq"]
+      },
+      {
+        "id": "bgr",
+        "emailIds": ["e7eaaabgr"]
+      },
+      {
+        "id": "bgs",
+        "emailIds": ["e7iaaabgs"]
+      }
+    ],
+    "notFound": ["bgg", "bgg"]
+  },
+  "identities": {
+    "accountId": "b",
+    "state": "sae",
+    "list": [
+      {
+        "id": "b",
+        "name": "Alice Anderson (Waxwing e2e)",
+        "email": "alice@waxwing.test",
+        "replyTo": null,
+        "bcc": null,
+        "textSignature": "",
+        "htmlSignature": "",
+        "mayDelete": true
+      }
+    ],
+    "notFound": []
+  },
+  "addressBooks": {
+    "accountId": "b",
+    "state": "sae",
+    "list": [
+      {
+        "id": "b",
+        "name": "Stalwart Address Book (alice@waxwing.test)",
+        "description": null,
+        "sortOrder": 0,
+        "isDefault": true,
+        "isSubscribed": true,
+        "shareWith": {},
+        "myRights": {
+          "mayRead": true,
+          "mayWrite": true,
+          "mayDelete": true,
+          "mayShare": true,
+          "maySetMetadata": true
+        }
+      }
+    ],
+    "notFound": []
+  },
+  "contactCards": {
+    "accountId": "b",
+    "state": "sai",
+    "list": [
+      {
+        "@type": "Card",
+        "version": "1.0",
+        "kind": "individual",
+        "name": {
+          "full": "Bob Baker",
+          "components": [
+            {
+              "kind": "given",
+              "value": "Bob"
+            },
+            {
+              "kind": "surname",
+              "value": "Baker"
+            }
+          ],
+          "isOrdered": true
+        },
+        "emails": {
+          "e1": {
+            "address": "bob@waxwing.test"
+          }
+        },
+        "id": "b",
+        "addressBookIds": {
+          "b": true
+        }
+      },
+      {
+        "@type": "Card",
+        "version": "1.0",
+        "kind": "individual",
+        "name": {
+          "full": "Carol Chen",
+          "components": [
+            {
+              "kind": "given",
+              "value": "Carol"
+            },
+            {
+              "kind": "surname",
+              "value": "Chen"
+            }
+          ],
+          "isOrdered": true
+        },
+        "emails": {
+          "e1": {
+            "address": "carol@waxwing.test"
+          }
+        },
+        "id": "c",
+        "addressBookIds": {
+          "b": true
+        }
+      }
+    ],
+    "notFound": []
+  },
+  "vacation": {
+    "accountId": "b",
+    "state": "n",
+    "list": [
+      {
+        "id": "singleton",
+        "isEnabled": false,
+        "fromDate": null,
+        "toDate": null,
+        "subject": null,
+        "textBody": null,
+        "htmlBody": null
+      }
+    ],
+    "notFound": []
+  },
+  "quota": {
+    "accountId": "b",
+    "state": "n",
+    "list": [
+      {
+        "id": "a",
+        "resourceType": "octets",
+        "used": 8876,
+        "warnLimit": null,
+        "softLimit": null,
+        "hardLimit": 104857600,
+        "scope": "account",
+        "name": "alice@waxwing.test",
+        "description": "Alice Anderson (Waxwing e2e)",
+        "types": ["Email", "SieveScript", "FileNode", "CalendarEvent", "ContactCard"]
+      }
+    ],
+    "notFound": []
+  },
+  "blobs": {
+    "cbuobycfydvrljk1rywkbjj2x1kjbbojinwua02o73bvgvflan0paaiayyeq": {
+      "type": "application/octet-stream",
+      "base64": "TWVzc2FnZS1JRDogPHEzLTNAd2F4d2luZy50ZXN0Pg0KSW4tUmVwbHktVG86IDxxMy0yQHdheHdpbmcudGVzdD4NClJlZmVyZW5jZXM6IDxxMy0xQHdheHdpbmcudGVzdD4gPHEzLTJAd2F4d2luZy50ZXN0Pg0KRnJvbTogIkJvYiBCYWtlciIgPGJvYkB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogUmU6IFEzIHBsYW5uaW5nIHN5bmMNCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpJIGJvb2tlZCB0aGUgcm9vbSBmb3IgVGh1cnNkYXkuIEFnZW5kYSBpcyBpbiB0aGUgaW52aXRlLg=="
+    },
+    "cfuobycfydvrljk1rywkbjj2x1kjbbojinwua02o73bvgvflan0paaiayye3aary": {
+      "type": "application/octet-stream",
+      "base64": "SSBib29rZWQgdGhlIHJvb20gZm9yIFRodXJzZGF5LiBBZ2VuZGEgaXMgaW4gdGhlIGludml0ZS4="
+    },
+    "cbdaw91zgu3rqvsvpk0yqkpg391ehwaw0xlflchq0asr91nndcnlwaiay2eq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkNhcm9sIENoZW4iIDxjYXJvbEB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogTHVuY2ggb24gVGh1cnNkYXk/DQpNZXNzYWdlLUlEOiA8MThmM2U1NjQwMTAwNDc0NS45ZDhjNmEyOWYzNThkOGJkLjIzYjdkNjc4Nzg4ODEyNTlAbWFpbC53YXh3aW5nLnRlc3Q+DQpEYXRlOiBXZWQsIDIzIERlYyAyMDI2IDEzOjM0OjUzICswMDAwDQpNSU1FLVZlcnNpb246IDEuMA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IHF1b3RlZC1wcmludGFibGUNCg0KQXJlIHlvdSBmcmVlIGZvciBsdW5jaCBvbiBUaHVyc2RheT8gVGhlIGNhZmUgYnkgdGhlIHN0YXRpb24gaXMgcXVpZXQgZW5vdWdoPQ0KIHRvIHRhbGsu"
+    },
+    "cjdaw91zgu3rqvsvpk0yqkpg391ehwaw0xlflchq0asr91nndcnlwaiay2e0sasx": {
+      "type": "application/octet-stream",
+      "base64": "QXJlIHlvdSBmcmVlIGZvciBsdW5jaCBvbiBUaHVyc2RheT8gVGhlIGNhZmUgYnkgdGhlIHN0YXRpb24gaXMgcXVpZXQgZW5vdWdoIHRvIHRhbGsu"
+    },
+    "cang2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazaeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIldheHdpbmcgV2Vla2x5IiA8d2Vla2x5QHdheHdpbmcudGVzdD4NClRvOiAiQWxpY2UgQW5kZXJzb24iIDxhbGljZUB3YXh3aW5nLnRlc3Q+DQpTdWJqZWN0OiA9P3V0Zi04P1E/V2F4d2luZ19XZWVrbHlfPUUyPTgwPTk0X2lzc3VlXzQyPz0NCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMDZkMWExLmIwMjBkNDBmMGRkMDYzNi40NTY0YTBjMzdjYTYwODIxQG1haWwud2F4d2luZy50ZXN0Pg0KRGF0ZTogV2VkLCAyMyBEZWMgMjAyNiAxMzozNDo1MyArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L2FsdGVybmF0aXZlOw0KIGJvdW5kYXJ5PSIxOGYzZTU2NDAxMDcxNDUzXzk3MzkxYWQyNzAyY2RlZWZfNDU2NGEwYzM3Y2E2MDgyMSINCg0KDQotLTE4ZjNlNTY0MDEwNzE0NTNfOTczOTFhZDI3MDJjZGVlZl80NTY0YTBjMzdjYTYwODIxDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogcXVvdGVkLXByaW50YWJsZQ0KDQpXYXh3aW5nIFdlZWtseSwgaXNzdWUgNDIuIFRoaXMgbWVzc2FnZSBpcyBIVE1MOyBhIHBsYWluLXRleHQgcGFydCBpcyBpbmNsdWQ9DQplZC4NCi0tMThmM2U1NjQwMTA3MTQ1M185NzM5MWFkMjcwMmNkZWVmXzQ1NjRhMGMzN2NhNjA4MjENCkNvbnRlbnQtVHlwZTogdGV4dC9odG1sOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IHF1b3RlZC1wcmludGFibGUNCg0KPGh0bWw+PGJvZHk+DQo8aDE+V2F4d2luZyBXZWVrbHk8L2gxPg0KPHA+VGhpcyBuZXdzbGV0dGVyIGNhcnJpZXMgYSByZW1vdGUgaW1hZ2UuIFRoZSByZWFkZXIgYmxvY2tzIGl0IHVudGlsIHlvdSBjPQ0KaG9vc2UgdG8gbG9hZCBpdC48L3A+DQo8aW1nIHNyYz0zRCJodHRwczovL2V4YW1wbGUuaW52YWxpZC90cmFja2VyLnBuZyIgYWx0PTNEInJlbW90ZSB0cmFja2VyIHBpeGU9DQpsIj4NCjxwPklzc3VlIDQyID1FMj04MD05NCBzYW1wbGUgZGF0YSByZWNvcmRlZCBmcm9tIHRoZSBTdGFsd2FydCB0ZXN0IHNlcnZlci48Lz0NCnA+DQo8L2JvZHk+PC9odG1sPg0KLS0xOGYzZTU2NDAxMDcxNDUzXzk3MzkxYWQyNzAyY2RlZWZfNDU2NGEwYzM3Y2E2MDgyMS0tDQo="
+    },
+    "cing2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazaezqbcr": {
+      "type": "application/octet-stream",
+      "base64": "V2F4d2luZyBXZWVrbHksIGlzc3VlIDQyLiBUaGlzIG1lc3NhZ2UgaXMgSFRNTDsgYSBwbGFpbi10ZXh0IHBhcnQgaXMgaW5jbHVkZWQu"
+    },
+    "cing2ay9dw1jm3ewzxtbdz20jxb3cy0yjhwl2zlerjs3hdun9stmmaiazae3ubn3ai": {
+      "type": "application/octet-stream",
+      "base64": "PGh0bWw+PGJvZHk+DQo8aDE+V2F4d2luZyBXZWVrbHk8L2gxPg0KPHA+VGhpcyBuZXdzbGV0dGVyIGNhcnJpZXMgYSByZW1vdGUgaW1hZ2UuIFRoZSByZWFkZXIgYmxvY2tzIGl0IHVudGlsIHlvdSBjaG9vc2UgdG8gbG9hZCBpdC48L3A+DQo8aW1nIHNyYz0iaHR0cHM6Ly9leGFtcGxlLmludmFsaWQvdHJhY2tlci5wbmciIGFsdD0icmVtb3RlIHRyYWNrZXIgcGl4ZWwiPg0KPHA+SXNzdWUgNDIg4oCUIHNhbXBsZSBkYXRhIHJlY29yZGVkIGZyb20gdGhlIFN0YWx3YXJ0IHRlc3Qgc2VydmVyLjwvcD4NCjwvYm9keT48L2h0bWw+"
+    },
+    "cbbmn2g9sqft9mjv2p97xr9rekfvalgsd03bzwgjag2ztbkwreno7aiazeeq": {
+      "type": "application/octet-stream",
+      "base64": "TWVzc2FnZS1JRDogPHEzLTJAd2F4d2luZy50ZXN0Pg0KSW4tUmVwbHktVG86IDxxMy0xQHdheHdpbmcudGVzdD4NClJlZmVyZW5jZXM6IDxxMy0xQHdheHdpbmcudGVzdD4NCkZyb206ICJDYXJvbCBDaGVuIiA8Y2Fyb2xAd2F4d2luZy50ZXN0Pg0KVG86ICJBbGljZSBBbmRlcnNvbiIgPGFsaWNlQHdheHdpbmcudGVzdD4NClN1YmplY3Q6IFJlOiBRMyBwbGFubmluZyBzeW5jDQpEYXRlOiBXZWQsIDIzIERlYyAyMDI2IDEzOjM0OjUzICswMDAwDQpNSU1FLVZlcnNpb246IDEuMA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IDdiaXQNCg0KVGh1cnNkYXkgd29ya3MgZm9yIG1lLiBJIHdpbGwgYnJpbmcgdGhlIGRyYWZ0IG51bWJlcnMu"
+    },
+    "cfbmn2g9sqft9mjv2p97xr9rekfvalgsd03bzwgjag2ztbkwreno7aiazee01arw": {
+      "type": "application/octet-stream",
+      "base64": "VGh1cnNkYXkgd29ya3MgZm9yIG1lLiBJIHdpbGwgYnJpbmcgdGhlIGRyYWZ0IG51bWJlcnMu"
+    },
+    "cd9ivvsxbzptjmeoapap7hv93qfcgkfrsoe2vbrr2fmi9grtrxarcaiazieq": {
+      "type": "application/octet-stream",
+      "base64": "TWVzc2FnZS1JRDogPHEzLTFAd2F4d2luZy50ZXN0Pg0KRnJvbTogIkJvYiBCYWtlciIgPGJvYkB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogUTMgcGxhbm5pbmcgc3luYw0KRGF0ZTogV2VkLCAyMyBEZWMgMjAyNiAxMzozNDo1MyArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD0idXRmLTgiDQpDb250ZW50LVRyYW5zZmVyLUVuY29kaW5nOiA3Yml0DQoNCkNhbiB3ZSBtZWV0IHRoaXMgd2VlayB0byBwbGFuIFEzPyBJIGhhdmUgYSBkcmFmdCBvdXRsaW5lLg=="
+    },
+    "ch9ivvsxbzptjmeoapap7hv93qfcgkfrsoe2vbrr2fmi9grtrxarcaiaziezkarz": {
+      "type": "application/octet-stream",
+      "base64": "Q2FuIHdlIG1lZXQgdGhpcyB3ZWVrIHRvIHBsYW4gUTM/IEkgaGF2ZSBhIGRyYWZ0IG91dGxpbmUu"
+    },
+    "cbnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazmeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkJvYiBCYWtlciIgPGJvYkB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogUXVhcnRlcmx5IHJlcG9ydCAoUERGKQ0KTWVzc2FnZS1JRDogPDE4ZjNlNTY0MDExMWU5OTYuYmNlYWY3ZTk5NTZkZWNmMC44NmJkOTc3Nzc3YzllNDU5QG1haWwud2F4d2luZy50ZXN0Pg0KRGF0ZTogV2VkLCAyMyBEZWMgMjAyNiAxMzozNDo1MyArMDAwMA0KTUlNRS1WZXJzaW9uOiAxLjANCkNvbnRlbnQtVHlwZTogbXVsdGlwYXJ0L21peGVkOw0KIGJvdW5kYXJ5PSIxOGYzZTU2NDAxMTIwYWJlXzQ2Y2JlNzdmZTExZjkyNjlfODZiZDk3Nzc3N2M5ZTQ1OSINCg0KDQotLTE4ZjNlNTY0MDExMjBhYmVfNDZjYmU3N2ZlMTFmOTI2OV84NmJkOTc3Nzc3YzllNDU5DQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpUaGUgcXVhcnRlcmx5IHJlcG9ydCBpcyBhdHRhY2hlZC4NCi0tMThmM2U1NjQwMTEyMGFiZV80NmNiZTc3ZmUxMWY5MjY5Xzg2YmQ5Nzc3NzdjOWU0NTkNCkNvbnRlbnQtRGlzcG9zaXRpb246IGF0dGFjaG1lbnQ7IGZpbGVuYW1lPSJxdWFydGVybHktcmVwb3J0LnBkZiINCkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vcGRmDQpDb250ZW50LVRyYW5zZmVyLUVuY29kaW5nOiBiYXNlNjQNCg0KSlZCRVJpMHhMalFLTVNBd0lHOWlhanc4TDFSNWNHVXZRMkYwWVd4dlp5OVFZV2RsY3lBeUlEQWdVajQrWlc1a2IySnFDaklnTUNCdg0KWW1vOFBDOVVlWEJsTDFCaFoyVnpMMHRwWkhOYk15QXdJRkpkTDBOdmRXNTBJREUrUG1WdVpHOWlhZ296SURBZ2IySnFQRHd2Vkhsdw0KWlM5UVlXZGxMMUJoY21WdWRDQXlJREFnVWk5TlpXUnBZVUp2ZUZzd0lEQWdNekF3SURFME5GMHZRMjl1ZEdWdWRITWdOQ0F3SUZJdg0KVW1WemIzVnlZMlZ6UER3dlJtOXVkRHc4TDBZeElEVWdNQ0JTUGo0K1BqNCtaVzVrYjJKcUNqUWdNQ0J2WW1vOFBDOU1aVzVuZEdnZw0KTlRVK1BuTjBjbVZoYlFwQ1ZDQXZSakVnTVRnZ1ZHWWdNalFnTnpJZ1ZHUWdLRmRoZUhkcGJtY2daR1Z0YnlCeVpYQnZjblFwSUZScQ0KSUVWVUNtVnVaSE4wY21WaGJRcGxibVJ2WW1vS05TQXdJRzlpYWp3OEwxUjVjR1V2Um05dWRDOVRkV0owZVhCbEwxUjVjR1V4TDBKaA0KYzJWR2IyNTBMMGhsYkhabGRHbGpZVDQrWlc1a2IySnFDbmh5WldZS01DQTJDakF3TURBd01EQXdNREFnTmpVMU16VWdaaUFLTURBdw0KTURBd01EQXdPU0F3TURBd01DQnVJQW93TURBd01EQXdNRFV5SURBd01EQXdJRzRnQ2pBd01EQXdNREF4TURFZ01EQXdNREFnYmlBSw0KTURBd01EQXdNREl4TVNBd01EQXdNQ0J1SUFvd01EQXdNREF3TXpBMklEQXdNREF3SUc0Z0NuUnlZV2xzWlhJOFBDOVRhWHBsSURZdg0KVW05dmRDQXhJREFnVWo0K0NuTjBZWEowZUhKbFpnb3pOamNLSlNWRlQwWUsNCg0KLS0xOGYzZTU2NDAxMTIwYWJlXzQ2Y2JlNzdmZTExZjkyNjlfODZiZDk3Nzc3N2M5ZTQ1OS0tDQo="
+    },
+    "cfnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazme1qazb": {
+      "type": "application/octet-stream",
+      "base64": "VGhlIHF1YXJ0ZXJseSByZXBvcnQgaXMgYXR0YWNoZWQu"
+    },
+    "cnnmhajtdx1a97cdntcob9lj1pny1rn1mqvioh1fm7lhxedujrhfeaiazme2obpmau": {
+      "type": "application/pdf",
+      "base64": "JVBERi0xLjQKMSAwIG9iajw8L1R5cGUvQ2F0YWxvZy9QYWdlcyAyIDAgUj4+ZW5kb2JqCjIgMCBvYmo8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PmVuZG9iagozIDAgb2JqPDwvVHlwZS9QYWdlL1BhcmVudCAyIDAgUi9NZWRpYUJveFswIDAgMzAwIDE0NF0vQ29udGVudHMgNCAwIFIvUmVzb3VyY2VzPDwvRm9udDw8L0YxIDUgMCBSPj4+Pj4+ZW5kb2JqCjQgMCBvYmo8PC9MZW5ndGggNTU+PnN0cmVhbQpCVCAvRjEgMTggVGYgMjQgNzIgVGQgKFdheHdpbmcgZGVtbyByZXBvcnQpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iajw8L1R5cGUvRm9udC9TdWJ0eXBlL1R5cGUxL0Jhc2VGb250L0hlbHZldGljYT4+ZW5kb2JqCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDUyIDAwMDAwIG4gCjAwMDAwMDAxMDEgMDAwMDAgbiAKMDAwMDAwMDIxMSAwMDAwMCBuIAowMDAwMDAwMzA2IDAwMDAwIG4gCnRyYWlsZXI8PC9TaXplIDYvUm9vdCAxIDAgUj4+CnN0YXJ0eHJlZgozNjcKJSVFT0YK"
+    },
+    "ccgegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkNhcm9sIENoZW4iIDxjYXJvbEB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogRndkOiB0aGUgb3JpZ2luYWwgcXVhcnRlcmx5IGZpZ3VyZXMNCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMTZkYzlmLjY3MTk0NWM5YzczYTczMTMuMjNiN2Q2Nzg3ODg4MTI1OUBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IG11bHRpcGFydC9taXhlZDsNCiBib3VuZGFyeT0iMThmM2U1NjQwMTE3YjgxZF9mNWMzYzBkNGI5ZWQ0MDZiXzIzYjdkNjc4Nzg4ODEyNTkiDQoNCg0KLS0xOGYzZTU2NDAxMTdiODFkX2Y1YzNjMGQ0YjllZDQwNmJfMjNiN2Q2Nzg3ODg4MTI1OQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IDdiaXQNCg0KRm9yd2FyZGluZyB0aGUgb3JpZ2luYWwgbWVzc2FnZSBhcyBhbiBhdHRhY2htZW50Lg0KLS0xOGYzZTU2NDAxMTdiODFkX2Y1YzNjMGQ0YjllZDQwNmJfMjNiN2Q2Nzg3ODg4MTI1OQ0KQ29udGVudC1EaXNwb3NpdGlvbjogYXR0YWNobWVudDsgZmlsZW5hbWU9Im9yaWdpbmFsLmVtbCINCkNvbnRlbnQtVHlwZTogbWVzc2FnZS9yZmM4MjINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IGJhc2U2NA0KDQpSbkp2YlRvZ1JHRjJaU0JQY21sbmFXNWhiQ0E4WkdGMlpVQjNZWGgzYVc1bkxuUmxjM1ErRFFwVWJ6b2dRV3hwWTJVZ1FXNWtaWEp6DQpiMjRnUEdGc2FXTmxRSGRoZUhkcGJtY3VkR1Z6ZEQ0TkNsTjFZbXBsWTNRNklFOXlhV2RwYm1Gc0lIRjFZWEowWlhKc2VTQm1hV2QxDQpjbVZ6RFFwRVlYUmxPaUJYWldRc0lEQTRJRXAxYkNBeU1ESTJJREE1T2pNd09qQXdJQ3N3TURBd0RRcE5aWE56WVdkbExVbEVPaUE4DQphVzV1WlhJdGJHbDJaUzFrWlcxdlFIZGhlSGRwYm1jdWRHVnpkRDROQ2tOdmJuUmxiblF0Vkhsd1pUb2dkR1Y0ZEM5d2JHRnBianNnDQpZMmhoY25ObGREMTFkR1l0T0EwS0RRcFVhR1Z6WlNCaGNtVWdkR2hsSUc5eWFXZHBibUZzSUhGMVlYSjBaWEpzZVNCbWFXZDFjbVZ6DQpJSFJvWVhRZ2QyVnlaU0JtYjNKM1lYSmtaV1FnWVhNZ1lTQXVaVzFzSUdGMGRHRmphRzFsYm5RdURRbz0NCg0KLS0xOGYzZTU2NDAxMTdiODFkX2Y1YzNjMGQ0YjllZDQwNmJfMjNiN2Q2Nzg3ODg4MTI1OS0tDQo="
+    },
+    "cggegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqe3qazr": {
+      "type": "application/octet-stream",
+      "base64": "Rm9yd2FyZGluZyB0aGUgb3JpZ2luYWwgbWVzc2FnZSBhcyBhbiBhdHRhY2htZW50Lg=="
+    },
+    "cogegga13oenyv1ls3oktw0fn2kpdctpvqxrd2xavbsj7p3nly39oaiazqe02boeam": {
+      "type": "message/rfc822",
+      "base64": "RnJvbTogRGF2ZSBPcmlnaW5hbCA8ZGF2ZUB3YXh3aW5nLnRlc3Q+DQpUbzogQWxpY2UgQW5kZXJzb24gPGFsaWNlQHdheHdpbmcudGVzdD4NClN1YmplY3Q6IE9yaWdpbmFsIHF1YXJ0ZXJseSBmaWd1cmVzDQpEYXRlOiBXZWQsIDA4IEp1bCAyMDI2IDA5OjMwOjAwICswMDAwDQpNZXNzYWdlLUlEOiA8aW5uZXItbGl2ZS1kZW1vQHdheHdpbmcudGVzdD4NCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD11dGYtOA0KDQpUaGVzZSBhcmUgdGhlIG9yaWdpbmFsIHF1YXJ0ZXJseSBmaWd1cmVzIHRoYXQgd2VyZSBmb3J3YXJkZWQgYXMgYSAuZW1sIGF0dGFjaG1lbnQuDQo="
+    },
+    "cdmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazueq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogInNlY3VyaXR5QGJhbmsuZXhhbXBsZSIgPG1hbGxvcnlAZXZpbC5leGFtcGxlPg0KVG86ICJBbGljZSBBbmRlcnNvbiIgPGFsaWNlQHdheHdpbmcudGVzdD4NClN1YmplY3Q6IFlvdXIgYWNjb3VudCBuZWVkcyB2ZXJpZmljYXRpb24NCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMWJkYjgwLjQyNzVmNjM2MGU4NTBiZTYuNDE3OGI4ZWY5MDM1OTJhNUBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IG11bHRpcGFydC9hbHRlcm5hdGl2ZTsNCiBib3VuZGFyeT0iMThmM2U1NjQwMTFjMGFkMF9jYmQxYTI5M2ZlODUyZjlmXzQxNzhiOGVmOTAzNTkyYTUiDQoNCg0KLS0xOGYzZTU2NDAxMWMwYWQwX2NiZDFhMjkzZmU4NTJmOWZfNDE3OGI4ZWY5MDM1OTJhNQ0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IDdiaXQNCg0KUGxlYXNlIGNvbmZpcm0geW91ciBhY2NvdW50IGF0IGh0dHBzOi8vYmFuay5leGFtcGxlL2FjY291bnQNCi0tMThmM2U1NjQwMTFjMGFkMF9jYmQxYTI5M2ZlODUyZjlmXzQxNzhiOGVmOTAzNTkyYTUNCkNvbnRlbnQtVHlwZTogdGV4dC9odG1sOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IHF1b3RlZC1wcmludGFibGUNCg0KPHA+UGxlYXNlIGNvbmZpcm0geW91ciBhY2NvdW50OjwvcD48cD48YSBocmVmPTNEImh0dHBzOi8vcGF5cGExLXNlY3VyZS5leGFtPQ0KcGxlL2xvZ2luIj5odHRwczovL2JhbmsuZXhhbXBsZS9hY2NvdW50PC9hPjwvcD48cD5PciByZWFkIDxhIGhyZWY9M0QiaHR0cHM6PQ0KLy9leGFtcGxlLmludmFsaWQvaGFuZGJvb2siPnRoZSBXYXh3aW5nIGhhbmRib29rPC9hPi48L3A+DQotLTE4ZjNlNTY0MDExYzBhZDBfY2JkMWEyOTNmZTg1MmY5Zl80MTc4YjhlZjkwMzU5MmE1LS0NCg=="
+    },
+    "chmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazueyobb9": {
+      "type": "application/octet-stream",
+      "base64": "UGxlYXNlIGNvbmZpcm0geW91ciBhY2NvdW50IGF0IGh0dHBzOi8vYmFuay5leGFtcGxlL2FjY291bnQ="
+    },
+    "clmf0urnkxw3vo71mccav0xnvl0hezjsts0xam3yfkpakntjqrowmaiazue0gbovae": {
+      "type": "application/octet-stream",
+      "base64": "PHA+UGxlYXNlIGNvbmZpcm0geW91ciBhY2NvdW50OjwvcD48cD48YSBocmVmPSJodHRwczovL3BheXBhMS1zZWN1cmUuZXhhbXBsZS9sb2dpbiI+aHR0cHM6Ly9iYW5rLmV4YW1wbGUvYWNjb3VudDwvYT48L3A+PHA+T3IgcmVhZCA8YSBocmVmPSJodHRwczovL2V4YW1wbGUuaW52YWxpZC9oYW5kYm9vayI+dGhlIFdheHdpbmcgaGFuZGJvb2s8L2E+LjwvcD4="
+    },
+    "cbxwpazc297bwu37kag20ymqkdbsxgqrcmkzjgwdknlv3f0qlq1x1aiazyeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KVG86ICJCb2IgQmFrZXIiIDxib2JAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogTm90ZXMgZnJvbSBNb25kYXkNCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMWVlZDgxLjY2OGUyMThmM2I0ZWU2ZmUuMTY3ZmNkZWI3MzAzNjE5YUBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpIZXJlIGFyZSB0aGUgbm90ZXMgZnJvbSBNb25kYXkuIEZvbGRlciBzd2l0Y2hpbmcgc2hvdWxkIHNob3cgdGhpcyBpbiBTZW50Lg=="
+    },
+    "cfxwpazc297bwu37kag20ymqkdbsxgqrcmkzjgwdknlv3f0qlq1x1aiazye2sask": {
+      "type": "application/octet-stream",
+      "base64": "SGVyZSBhcmUgdGhlIG5vdGVzIGZyb20gTW9uZGF5LiBGb2xkZXIgc3dpdGNoaW5nIHNob3VsZCBzaG93IHRoaXMgaW4gU2VudC4="
+    },
+    "cbcearwct2drtfoxuvicmefj9fm1yfqdczlyofvw1izcmfjgmnaoeaiaz2eq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkNhcm9sIENoZW4iIDxjYXJvbEB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogQXJjaGl2ZWQ6IG9mZmljZSBtb3ZlDQpNZXNzYWdlLUlEOiA8MThmM2U1NjQwMTIxN2Q3ZS44ZTcwMjZkNTIxNWYyZWU0LjQ1NjRhMGMzN2NhNjA4MjFAbWFpbC53YXh3aW5nLnRlc3Q+DQpEYXRlOiBXZWQsIDIzIERlYyAyMDI2IDEzOjM0OjUzICswMDAwDQpNSU1FLVZlcnNpb246IDEuMA0KQ29udGVudC1UeXBlOiB0ZXh0L3BsYWluOyBjaGFyc2V0PSJ1dGYtOCINCkNvbnRlbnQtVHJhbnNmZXItRW5jb2Rpbmc6IDdiaXQNCg0KVGhlIG9mZmljZSBtb3ZlIGlzIGRvbmUuIFRoaXMgbWVzc2FnZSBsaXZlcyBpbiBBcmNoaXZlLg=="
+    },
+    "cfcearwct2drtfoxuvicmefj9fm1yfqdczlyofvw1izcmfjgmnaoeaiaz2e0aarx": {
+      "type": "application/octet-stream",
+      "base64": "VGhlIG9mZmljZSBtb3ZlIGlzIGRvbmUuIFRoaXMgbWVzc2FnZSBsaXZlcyBpbiBBcmNoaXZlLg=="
+    },
+    "ccyk3ow0rocgmv0thle9fdc2dki2txenw9dhwfl0hfjtisitkmwsyaia7aeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KVG86ICJDYXJvbCBDaGVuIiA8Y2Fyb2xAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogRHJhZnQ6IEZyaWRheSBhZ2VuZGENCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMjQxZTM2LjdjZWMyYTcwMDUzODdmYzguODZiZDk3Nzc3N2M5ZTQ1OUBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpTdGlsbCB3cml0aW5nIHRoaXMgYWdlbmRhLg=="
+    },
+    "cgyk3ow0rocgmv0thle9fdc2dki2txenw9dhwfl0hfjtisitkmwsyaia7ae21aq7": {
+      "type": "application/octet-stream",
+      "base64": "U3RpbGwgd3JpdGluZyB0aGlzIGFnZW5kYS4="
+    },
+    "cc0ptwhbvkz2fo9n0rf0fvtegkahm9xmyf3ra12pqa7pr1ro9jsa1aia7eeq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIkJvYiBCYWtlciIgPGJvYkB3YXh3aW5nLnRlc3Q+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogT2xkIGludml0YXRpb24NCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMjY5MWViLmIyNmE3NzM3MjExNGRhNTMuOTM0ZjIyNGRhNWVjM2UzNEBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpUaGlzIGludml0YXRpb24gd2FzIG1vdmVkIHRvIFRyYXNoLg=="
+    },
+    "cg0ptwhbvkz2fo9n0rf0fvtegkahm9xmyf3ra12pqa7pr1ro9jsa1aia7ee2mard": {
+      "type": "application/octet-stream",
+      "base64": "VGhpcyBpbnZpdGF0aW9uIHdhcyBtb3ZlZCB0byBUcmFzaC4="
+    },
+    "cdsbevodtrbdms17oni2wf9fsri1rnpesmrehmvbdt9pq1simw79saia7ieq": {
+      "type": "application/octet-stream",
+      "base64": "RnJvbTogIlByaXplIERlc2siIDxwcml6ZUBzcGFtLmV4YW1wbGU+DQpUbzogIkFsaWNlIEFuZGVyc29uIiA8YWxpY2VAd2F4d2luZy50ZXN0Pg0KU3ViamVjdDogWW91IGhhdmUgd29uIGEgcHJpemUNCk1lc3NhZ2UtSUQ6IDwxOGYzZTU2NDAxMjhjYTRhLmE0Nzk1NGEzNDdiYTcxNzEuMjNiN2Q2Nzg3ODg4MTI1OUBtYWlsLndheHdpbmcudGVzdD4NCkRhdGU6IFdlZCwgMjMgRGVjIDIwMjYgMTM6MzQ6NTMgKzAwMDANCk1JTUUtVmVyc2lvbjogMS4wDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW47IGNoYXJzZXQ9InV0Zi04Ig0KQ29udGVudC1UcmFuc2Zlci1FbmNvZGluZzogN2JpdA0KDQpUaGlzIHNhbXBsZSBqdW5rIG1lc3NhZ2UgaXMgaGVyZSBzbyB0aGUgSnVuayBmb2xkZXIgaXMgbm90IGVtcHR5Lg=="
+    },
+    "chsbevodtrbdms17oni2wf9fsri1rnpesmrehmvbdt9pq1simw79saia7ie21asb": {
+      "type": "application/octet-stream",
+      "base64": "VGhpcyBzYW1wbGUganVuayBtZXNzYWdlIGlzIGhlcmUgc28gdGhlIEp1bmsgZm9sZGVyIGlzIG5vdCBlbXB0eS4="
+    }
+  }
+}

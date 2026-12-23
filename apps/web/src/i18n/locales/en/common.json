@@ -2189,5 +2189,8 @@
       "title": "Shared with me",
       "open": "Open the files {{name}} shared with you"
     }
+  },
+  "liveDemo": {
+    "banner": "Demo — sample mailbox for {{user}}. This is not a real inbox. Changes stay in this browser and disappear when you reload. Sign in with that username and any password."
   }
 }
