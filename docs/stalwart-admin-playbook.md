@@ -17,7 +17,7 @@ release; the Application path matched 1.0.0, and the mail suites are green on
 1.4.0 ([`docs/v1-checklist.md`](v1-checklist.md) T3, ADR-052).
 
 Replace `mail.example.com`, `admin:PASSWORD`, and the version strings. The current
-release when this was written is **v0.26.3**. Use the version you are installing.
+release when this was written is **v0.27.0**. Use the version you are installing.
 
 ## What Stalwart actually does
 
@@ -52,7 +52,7 @@ are `enabled` and `autoUpdateFrequency`. The JSON below is the 1.x spelling.
 Download the **versioned** zip, not `releases/latest`.
 
 ```sh
-VERSION=v0.26.3
+VERSION=v0.27.0
 curl -LO "https://github.com/Heiko-W/waxwing/releases/download/${VERSION}/waxwing-stalwart-${VERSION}.zip"
 curl -LO "https://github.com/Heiko-W/waxwing/releases/download/${VERSION}/SHA256SUMS"
 
@@ -86,7 +86,7 @@ re-fetches whatever `resourceUrl` names. A versioned URL re-fetches the same
 release. A `latest` URL re-fetches whatever is newest that day.
 
 ```sh
-VERSION=v0.26.3
+VERSION=v0.27.0
 
 curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
   -H 'Content-Type: application/json' \
@@ -144,7 +144,7 @@ reserved.
 ### Air-gapped or no GitHub from the server
 
 Verify the zip on a machine that can reach GitHub. Copy it to the server. Point
-`resourceUrl` at a URL the server can fetch, including `file:///var/lib/stalwart/waxwing-stalwart-v0.26.3.zip`.
+`resourceUrl` at a URL the server can fetch, including `file:///var/lib/stalwart/waxwing-stalwart-v0.27.0.zip`.
 The file must be readable by the Stalwart user. Keep the `.zip` suffix.
 
 ## 3. Upgrade on purpose
@@ -169,7 +169,7 @@ curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
 Then update that id (`APP_ID`):
 
 ```sh
-NEW=v0.26.3   # the version you verified
+NEW=v0.27.0   # the version you verified
 APP_ID=...    # from Application/get
 
 curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \
@@ -199,7 +199,7 @@ in service. That is useful: you can stage the URL, then switch when you mean to.
 Same steps as an upgrade, with the previous versioned URL:
 
 ```sh
-OLD=v0.26.2    # the version that was working
+OLD=v0.26.3    # the version that was working
 APP_ID=...
 
 curl -u 'admin:PASSWORD' -X POST https://mail.example.com/jmap/ \

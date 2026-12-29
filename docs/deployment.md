@@ -82,7 +82,7 @@ omitting the field stores **90 days** (`7776000000`), not "never". `0` is refuse
 So a Waxwing release can reach your users without you doing anything, once something unpacks
 again. That is a standing decision to run whatever this project publishes next. **To pin a
 version**, point `resourceUrl` at
-`…/download/v0.26.3/waxwing-stalwart-v0.26.3.zip`. The
+`…/download/v0.27.0/waxwing-stalwart-v0.27.0.zip`. The
 [admin playbook](stalwart-admin-playbook.md) is the copy-ready sequence, including rollback.
 
 Users are not interrupted by an update. The service worker installs the new build in the
@@ -110,13 +110,13 @@ Sigstore-signed build-provenance attestation, made by the GitHub runner's own id
 
 ```sh
 gh attestation verify waxwing-stalwart.zip --repo Heiko-W/waxwing \
-  --source-ref refs/tags/v0.26.3
+  --source-ref refs/tags/v0.27.0
 ```
 
 **Give `--source-ref`, and name the tag you are installing.** Without it the check passes for
 anything this workflow built from *any* ref, branches included — and branch builds exist, because
 the workflow is dispatched as a rehearsal on purpose. With it, a rehearsal artefact is rejected:
-`expected SourceRepositoryRef to be refs/tags/v0.26.3, got refs/heads/main`.
+`expected SourceRepositoryRef to be refs/tags/v0.27.0, got refs/heads/main`.
 
 It then passes only for a file built by this repository's release workflow, from that tag. It starts with v0.10.0 — on the v0.9.0 assets it reports "no attestations found",
 which is the truthful answer and not a tampering signal.
@@ -129,7 +129,7 @@ Neither check says the code is *good*; both say where it came from. See
 publishes next, in your users' browsers, against their mailboxes. Pin instead:
 
 ```jsonc
-"resourceUrl": "https://github.com/Heiko-W/waxwing/releases/download/v0.26.3/waxwing-stalwart-v0.26.3.zip"
+"resourceUrl": "https://github.com/Heiko-W/waxwing/releases/download/v0.27.0/waxwing-stalwart-v0.27.0.zip"
 ```
 
 Omitting `autoUpdateInterval` does not freeze that pin: after 90 days the stored bundle
@@ -284,7 +284,7 @@ and headers.
 Unpack **`waxwing-web-vX.Y.Z.tar.gz`** into a document root (it has no leading directory):
 
 ```sh
-mkdir -p /srv/waxwing && tar -xzf waxwing-web-v0.26.3.tar.gz -C /srv/waxwing
+mkdir -p /srv/waxwing && tar -xzf waxwing-web-v0.27.0.tar.gz -C /srv/waxwing
 ```
 
 ### nginx

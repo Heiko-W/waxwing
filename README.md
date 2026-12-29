@@ -74,8 +74,8 @@ default is 90 days. To pin, verify, upgrade on purpose and roll back, use the
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing                       # arrived intact
-gh attestation verify waxwing-stalwart-v0.26.3.zip --repo Heiko-W/waxwing \
-  --source-ref refs/tags/v0.26.3                               # built here, from THAT TAG
+gh attestation verify waxwing-stalwart-v0.27.0.zip --repo Heiko-W/waxwing \
+  --source-ref refs/tags/v0.27.0                               # built here, from THAT TAG
 ```
 
 `--ignore-missing` because `SHA256SUMS` lists all three artefacts and you downloaded one;
@@ -118,7 +118,7 @@ the recording with `pnpm e2e:server && pnpm demo:record`.
 
 ## Status
 
-**v0.26.3 — feature-complete, and deliberately not 1.0 yet.**
+**v0.27.0 — feature-complete, and deliberately not 1.0 yet.**
 The checkable list of what 1.0 still requires is [`docs/v1-checklist.md`](docs/v1-checklist.md).
 
 Every planned work package is done and the release gate is signed off: 6 071 unit tests, 20
