@@ -2121,7 +2121,8 @@
       "saveFailed": "Kalendář se nepodařilo uložit.",
       "toggleFailed": "Kalendář se nepodařilo zobrazit ani skrýt.",
       "share": "Sdílet {{name}}",
-      "sharedTitle": "Sdílené"
+      "sharedTitle": "Sdílené",
+      "publish": "Publikovat…"
     },
     "colors": {
       "red": "Červená",
@@ -2164,6 +2165,24 @@
       "noPeople": "Není koho se zeptat.",
       "unavailable": "Pro tuto osobu se nevrátila žádná dostupnost.",
       "period": "{{name}} má {{day}} od {{from}} do {{to}} obsazeno."
+    },
+    "links": {
+      "title": "Publikovat „{{name}}“",
+      "warning": "Kdokoli s adresou může tento kalendář číst. Zacházejte s odkazem jako s heslem.",
+      "loading": "Načítají se publikované odkazy…",
+      "empty": "Tento kalendář nemá žádné publikované odkazy.",
+      "unnamed": "Nepojmenovaný odkaz",
+      "label": "Označení",
+      "labelPlaceholder": "Pro koho je tento odkaz?",
+      "detail": "Viditelné údaje",
+      "detailBusy": "Pouze obsazené časy",
+      "detailFull": "Podrobnosti událostí",
+      "create": "Vytvořit odkaz",
+      "copy": "Kopírovat adresu",
+      "copied": "Adresa zkopírována",
+      "revoke": "Odvolat",
+      "done": "Hotovo",
+      "failed": "Odkaz kalendáře se nepodařilo aktualizovat."
     }
   },
   "files": {

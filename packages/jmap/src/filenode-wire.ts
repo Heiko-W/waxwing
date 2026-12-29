@@ -142,14 +142,22 @@ export function normalizeFileNodes(
   return raws.map((raw) => normalizeFileNode(raw, rightsOf(raw as Record<string, unknown>, 0)))
 }
 
+/**
+ * Stalwart 1.4 refuses a name that is not Unicode NFC. macOS file pickers still hand out NFD
+ * (`cafe` + combining acute), so every write path normalises before the round trip. NFC is a
+ * no-op on a name that is already composed, which is every ASCII name this suite uses.
+ */
+export function nfcFileName(name: string): string {
+  return name.normalize('NFC')
+}
+
 /** The create object for a directory. `name` and `parentId` ride alongside. */
 export function newDirectory(
   wire: FileNodeWire,
   fields: { name: string; parentId: Id | null },
 ): Record<string, unknown> {
-  return wire === 'typed'
-    ? { '@type': 'Directory', ...fields }
-    : { nodeType: 'directory', ...fields }
+  const named = { ...fields, name: nfcFileName(fields.name) }
+  return wire === 'typed' ? { '@type': 'Directory', ...named } : { nodeType: 'directory', ...named }
 }
 
 /**
@@ -164,5 +172,6 @@ export function newFile(
   fields: { name: string; parentId: Id | null; blobId: Id; mediaType: string },
 ): Record<string, unknown> {
   const { mediaType, ...rest } = fields
-  return wire === 'typed' ? { '@type': 'File', ...rest, mediaType } : { ...rest, type: mediaType }
+  const named = { ...rest, name: nfcFileName(rest.name) }
+  return wire === 'typed' ? { '@type': 'File', ...named, mediaType } : { ...named, type: mediaType }
 }

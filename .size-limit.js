@@ -123,6 +123,8 @@ export default [
       // the entry side. `index.html` modulepreloads none of the four (it preloads exactly
       // `initReactI18next`, `ui`, `sync` and `dist`).
       '!apps/web/dist/assets/CalendarShareDialog-*.js',
+      '!apps/web/dist/assets/CalendarLinkDialog-*.js',
+      '!apps/web/dist/assets/calendar-link-client-*.js',
       '!apps/web/dist/assets/AddressBookShareDialog-*.js',
       '!apps/web/dist/assets/calendar-roles-*.js',
       '!apps/web/dist/assets/addressbook-roles-*.js',

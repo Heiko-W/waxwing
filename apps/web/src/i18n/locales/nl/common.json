@@ -2062,7 +2062,8 @@
       "saveFailed": "De agenda kon niet worden opgeslagen.",
       "toggleFailed": "De agenda kon niet worden getoond of verborgen.",
       "share": "{{name}} delen",
-      "sharedTitle": "Gedeeld"
+      "sharedTitle": "Gedeeld",
+      "publish": "Publiceren…"
     },
     "colors": {
       "red": "Rood",
@@ -2099,6 +2100,24 @@
       "noPeople": "Er is niemand om te raadplegen.",
       "unavailable": "Voor die persoon kwam er geen beschikbaarheid terug.",
       "period": "{{name}} is op {{day}} bezet van {{from}} tot {{to}}."
+    },
+    "links": {
+      "title": "“{{name}}” publiceren",
+      "warning": "Iedereen met het adres kan deze agenda lezen. Behandel de link als een wachtwoord.",
+      "loading": "Gepubliceerde links laden…",
+      "empty": "Deze agenda heeft geen gepubliceerde links.",
+      "unnamed": "Naamloze link",
+      "label": "Label",
+      "labelPlaceholder": "Voor wie is deze link?",
+      "detail": "Zichtbare gegevens",
+      "detailBusy": "Alleen bezette tijden",
+      "detailFull": "Afspraakdetails",
+      "create": "Link maken",
+      "copy": "Adres kopiëren",
+      "copied": "Adres gekopieerd",
+      "revoke": "Intrekken",
+      "done": "Klaar",
+      "failed": "De agendalink kon niet worden bijgewerkt."
     }
   },
   "files": {

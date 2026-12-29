@@ -441,3 +441,48 @@ test('offline, the calendar keeps showing the month it already has (K-8)', async
   await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
   await expect(row(page, title)).toHaveCount(0)
 })
+
+test('a calendar can be published as a read-only link when the server offers CalendarLink', async ({
+  page,
+}) => {
+  const alice = jmapAs(ACCOUNTS.alice)
+  const accountId = await alice.account()
+  const probe = await alice.call(
+    ['urn:ietf:params:jmap:core', 'urn:stalwart:jmap'],
+    [['x:CalendarLink/query', { accountId }, 'q']],
+  )
+  const supported = probe.methodResponses[0]?.[0] === 'x:CalendarLink/query'
+
+  await login(page)
+  await openCalendar(page)
+
+  const calendarName = 'Stalwart Calendar (alice@waxwing.test)'
+  await page.getByRole('button', { name: `Options for ${calendarName}` }).click()
+  const publish = page.getByRole('menuitem', { name: 'Publish…', exact: true })
+
+  if (!supported) {
+    await expect(publish).toHaveCount(0)
+    return
+  }
+
+  await expect(publish).toBeVisible()
+  await publish.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: `Publish “${calendarName}”` })).toBeVisible()
+  const label = `E2E link ${Date.now()}`
+  await dialog.getByLabel('Label', { exact: true }).fill(label)
+  await dialog.getByRole('button', { name: 'Create link', exact: true }).click()
+  const row = dialog.getByRole('listitem').filter({ hasText: label })
+  await expect(row).toBeVisible({ timeout: SYNC_BUDGET_MS })
+  const url = row.getByRole('link', { name: /\/calfeed\// })
+  await expect(url).toBeVisible()
+  const href = await url.getAttribute('href')
+  expect(href).toBeTruthy()
+  const feed = await page.request.get(href as string)
+  expect(feed.ok()).toBeTruthy()
+  expect(await feed.text()).toContain('BEGIN:VCALENDAR')
+
+  await row.getByRole('button', { name: 'Revoke', exact: true }).click()
+  await expect(row).toHaveCount(0, { timeout: SYNC_BUDGET_MS })
+  await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+})

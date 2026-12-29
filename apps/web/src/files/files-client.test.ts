@@ -92,7 +92,9 @@ function fakeClient(
     const all = nodes as FileNode[]
     for (const [name, args, id] of calls) {
       if (name === 'FileNode/query') {
-        const filter = args.filter as { parentId?: string | null; name?: string } | undefined
+        const filter = args.filter as
+          | { parentId?: string | null; name?: string; nameMatch?: string }
+          | undefined
         if (filter !== undefined && filter.parentId === null) {
           throw new Error('notRequest: invalid type: null, expected a borrowed string')
         }
@@ -102,7 +104,17 @@ function fakeClient(
         }
         if (filter?.name !== undefined) {
           const term = filter.name
-          matched = matched.filter((n) => n.name.includes(term))
+          matched = matched.filter((n) => n.name === term)
+        }
+        if (filter?.nameMatch !== undefined) {
+          let source = ''
+          for (const ch of filter.nameMatch) {
+            if (ch === '*') source += '.*'
+            else if (ch === '?') source += '.'
+            else source += ch.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+          }
+          const pattern = new RegExp(`^${source}$`, 'i')
+          matched = matched.filter((n) => pattern.test(n.name))
         }
         const position = (args.position as number | undefined) ?? 0
         const limit = (args.limit as number | undefined) ?? matched.length
@@ -392,7 +404,7 @@ describe('destroy', () => {
 
 /** D-3 — `FileNode/query` supports a name condition and nothing was asking. */
 describe('search', () => {
-  it('sends the name condition and finds across the whole account', async () => {
+  it('sends a nameMatch contains glob — `name` is exact on 0.16, 1.3 and 1.4', async () => {
     const fake = fakeClient([
       folder('d1', null, 'invoices'),
       node('f1', 'd1', { name: 'report.txt' }),
@@ -401,6 +413,7 @@ describe('search', () => {
 
     const hits = await makeFilesClient(fake.client, ACC).search('report')
 
+    expect(allCalls(fake, 'FileNode/query')[0]?.filter).toEqual({ nameMatch: '*report*' })
     expect(hits.map((hit) => hit.node.id)).toEqual(['f1'])
   })
 

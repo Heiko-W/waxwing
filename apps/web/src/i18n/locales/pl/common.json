@@ -2121,7 +2121,8 @@
       "saveFailed": "Nie udało się zapisać kalendarza.",
       "toggleFailed": "Nie udało się pokazać ani ukryć kalendarza.",
       "share": "Udostępnij {{name}}",
-      "sharedTitle": "Udostępniony"
+      "sharedTitle": "Udostępniony",
+      "publish": "Opublikuj…"
     },
     "colors": {
       "red": "Czerwony",
@@ -2164,6 +2165,24 @@
       "noPeople": "Nie ma nikogo, kogo można by zapytać.",
       "unavailable": "Dla tej osoby nie zwrócono żadnej dostępności.",
       "period": "{{name}}: zajęte w dniu {{day}} od {{from}} do {{to}}."
+    },
+    "links": {
+      "title": "Opublikuj „{{name}}”",
+      "warning": "Każdy, kto ma adres, może odczytać ten kalendarz. Traktuj link jak hasło.",
+      "loading": "Wczytywanie opublikowanych linków…",
+      "empty": "Ten kalendarz nie ma opublikowanych linków.",
+      "unnamed": "Link bez nazwy",
+      "label": "Etykieta",
+      "labelPlaceholder": "Dla kogo jest ten link?",
+      "detail": "Widoczne szczegóły",
+      "detailBusy": "Tylko zajęte terminy",
+      "detailFull": "Szczegóły wydarzeń",
+      "create": "Utwórz link",
+      "copy": "Kopiuj adres",
+      "copied": "Adres skopiowany",
+      "revoke": "Unieważnij",
+      "done": "Gotowe",
+      "failed": "Nie udało się zaktualizować linku kalendarza."
     }
   },
   "files": {

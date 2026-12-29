@@ -2095,7 +2095,8 @@
       "saveFailed": "Le calendrier n’a pas pu être enregistré.",
       "toggleFailed": "Le calendrier n’a pas pu être affiché ou masqué.",
       "share": "Partager {{name}}",
-      "sharedTitle": "Partagés"
+      "sharedTitle": "Partagés",
+      "publish": "Publier…"
     },
     "colors": {
       "red": "Rouge",
@@ -2135,6 +2136,24 @@
       "noPeople": "Il n’y a personne à interroger.",
       "unavailable": "Aucune disponibilité n’a été renvoyée pour cette personne.",
       "period": "{{name}} est occupé le {{day}} de {{from}} à {{to}}."
+    },
+    "links": {
+      "title": "Publier « {{name}} »",
+      "warning": "Toute personne qui a l’adresse peut lire ce calendrier. Traitez le lien comme un mot de passe.",
+      "loading": "Chargement des liens publiés…",
+      "empty": "Ce calendrier n’a aucun lien publié.",
+      "unnamed": "Lien sans titre",
+      "label": "Libellé",
+      "labelPlaceholder": "À qui destinez-vous ce lien ?",
+      "detail": "Détails visibles",
+      "detailBusy": "Uniquement les plages occupées",
+      "detailFull": "Détails des événements",
+      "create": "Créer le lien",
+      "copy": "Copier l’adresse",
+      "copied": "Adresse copiée",
+      "revoke": "Révoquer",
+      "done": "Terminé",
+      "failed": "Le lien du calendrier n’a pas pu être mis à jour."
     }
   },
   "files": {

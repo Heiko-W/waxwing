@@ -282,7 +282,7 @@ why every defect in that class so far was found by a person reading a stylesheet
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Stalwart config/schema churn | deploy docs and the client break without a changelog line | **baselines are v1.3.2 and v0.16.27** (NFR-COMPAT-02, ADR-051); pin those versions in CI, and run a weekly non-blocking gate against `latest` |
+| Stalwart config/schema churn | deploy docs and the client break without a changelog line | **baselines are v1.4.0 and v0.16.27** (NFR-COMPAT-02, ADR-052); pin those versions in CI, and run a weekly non-blocking gate against `latest` |
 | JMAP Calendars still an IETF draft | V2 calendar rework | V1 ships without calendar (by design); Contacts is a published RFC (9610) — safe |
 | No prior art for JS JMAP-over-WebSocket | unknown edge cases | build on SSE first (proven), add RFC 8887 as enhancement; it's a small framed protocol |
 | Safari/iOS PWA limits (push only when installed, storage eviction) | degraded iOS UX | `storage.persist()`, in-app install guidance, EventSource fallback while open |

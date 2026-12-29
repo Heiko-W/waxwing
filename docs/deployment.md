@@ -173,9 +173,9 @@ they were probed against a live server:
 **Step 3 — open `https://mail.example.com/webmail/`.** Waxwing finds the JMAP session document
 at the same origin and you sign in.
 
-### Stalwart 1.3 and 0.16
+### Stalwart 1.4 and 0.16
 
-Waxwing runs on both. The 1.x line is tested at 1.3.2; 1.0 introduced the differences below.
+Waxwing runs on both. The 1.x line is tested at 1.4.0; 1.0 introduced the differences below.
 The server side differs in six places that matter to a deployer — each **measured** on a
 fixture of 0.16.27 and 1.0.0, not read off a changelog:
 
@@ -293,7 +293,7 @@ mkdir -p /srv/waxwing && tar -xzf waxwing-web-v0.26.3.tar.gz -C /srv/waxwing
 server {
     server_name mail.example.com;
 
-    # Stalwart first — these paths belong to the server, not to the app. ALL SIX of them:
+    # Stalwart first — these paths belong to the server, not to the app. ALL of them:
     # `/jmap/` and `/.well-known/` carry JMAP AND the OAuth discovery document, and `/auth/`,
     # `/login`, `/api/`, `/logo` and `/ui-` carry the rest of the OAuth flow — which is the DEFAULT
     # sign-in button (`auth: ["oauth", "basic"]`). See "Why these paths and not three" below
@@ -308,6 +308,7 @@ server {
     location /api/   { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
     location /logo   { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
     location /ui-    { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
+    location /calfeed/ { proxy_pass http://127.0.0.1:8080; proxy_set_header Host $host; }
 
     # …then the app. `try_files` sends unknown paths to index.html so a deep-link
     # RELOAD (/mail/inbox/abc) is served by the app rather than 404ing.
@@ -384,6 +385,7 @@ mail.example.com {
     handle /api/* { reverse_proxy 127.0.0.1:8080 }
     handle /logo* { reverse_proxy 127.0.0.1:8080 }
     handle /ui-* { reverse_proxy 127.0.0.1:8080 }
+    handle /calfeed/* { reverse_proxy 127.0.0.1:8080 }
     handle {
         root * /srv/waxwing
         # Editable without a rebuild — never let a browser hold an old copy.
@@ -410,7 +412,9 @@ POST to `/api/auth` would land in the SPA fallback as well. `/logo` is what Stal
 rendered on 0.16. From 1.3 the login page loads `/ui-<hash>.js`, `/ui-<hash>.css` and
 `/ui-l10n-…`; without `/ui-` that script never arrives, the form submits as a plain GET, and
 OAuth stops on the login screen. An account with a second factor cannot sign in at all on that
-deployment, because Stalwart accepts a second factor only over OAuth.
+deployment, because Stalwart accepts a second factor only over OAuth. From 1.4, `/calfeed/` is
+the public ICS address of a published calendar link; a reverse proxy that does not forward it
+answers subscribers with the app shell.
 
 This is the same path set the project's own dev proxy and E2E mount server use
 (`apps/web/vite.config.ts`, `e2e/mount-server.mjs`), verified against Stalwart v0.16.11 and

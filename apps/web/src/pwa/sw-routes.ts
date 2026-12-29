@@ -151,7 +151,7 @@ function decodeOnce(text: string): string | null {
 }
 
 /** Server paths that are NOT the app: JMAP, RFC 8414/OIDC discovery, the OAuth endpoints, Stalwart's login SPA. */
-const RESERVED_SEGMENTS = ['jmap', '\\.well-known', 'auth', 'login', 'api']
+const RESERVED_SEGMENTS = ['jmap', '\\.well-known', 'auth', 'login', 'api', 'calfeed']
 
 /** Anything that already names a file (`/branding/logo.svg`, `/assets/index-abc.js`) is not a navigation. */
 const HAS_EXTENSION = /^[^?]*\.[a-z0-9]{1,8}(?:$|\?)/i

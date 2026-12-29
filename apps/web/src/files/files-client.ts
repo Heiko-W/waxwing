@@ -31,12 +31,14 @@ import type {
 import {
   Capabilities,
   FULL_FILE_RIGHTS,
+  fileNodeNameContains,
   fileNodeWire,
   hasCapability,
   Methods,
   NO_FILE_RIGHTS,
   newDirectory,
   newFile,
+  nfcFileName,
   normalizeFileNodes,
 } from '@waxwing/jmap'
 import type { JmapSession } from '../app/session/types'
@@ -314,8 +316,11 @@ export function makeFilesClient(
       // Deliberately account-wide, and one page of it. `FileNodeFilterCondition` has no "inside
       // this subtree" condition, so a search that claimed to be scoped to the open folder would be
       // a lie about what was searched — the screen says which it is instead.
+      // `name` is an EXACT match on 0.16.27, 1.3.2 and 1.4.0 (measured 2026-12-29). `text` finds
+      // the substring on 0.16 and 1.4 and finds nothing on 1.3.2. `nameMatch` with a contains glob
+      // is the one spelling all three answer, which is what a search field promises.
       const { nodes: list } = await fetchPage(
-        { name: term },
+        { nameMatch: fileNodeNameContains(term) },
         options.sort ?? DEFAULT_SORT,
         0,
         SEARCH_LIMIT,
@@ -374,7 +379,7 @@ export function makeFilesClient(
             accountId,
             create: {
               f: newFile(wire(), {
-                name: file.name,
+                name: nfcFileName(file.name),
                 parentId,
                 blobId: uploaded.blobId,
                 mediaType: uploaded.type,
@@ -396,7 +401,7 @@ export function makeFilesClient(
       const responses = await client.call([
         [
           Methods.fileNodeSet.name,
-          { accountId, create: { d: newDirectory(wire(), { name, parentId }) } },
+          { accountId, create: { d: newDirectory(wire(), { name: nfcFileName(name), parentId }) } },
           'f0',
         ],
       ])
@@ -405,7 +410,11 @@ export function makeFilesClient(
 
     async rename(id, name) {
       const responses = await client.call([
-        [Methods.fileNodeSet.name, { accountId, update: { [id]: { name } } }, 'f0'],
+        [
+          Methods.fileNodeSet.name,
+          { accountId, update: { [id]: { name: nfcFileName(name) } } },
+          'f0',
+        ],
       ])
       throwIfRefused(responses.get<{ notUpdated: Record<string, { type: string }> | null }>('f0'))
     },

@@ -178,6 +178,11 @@ export interface CalendarListProps {
    * cannot change.
    */
   onShare?: ((calendar: Calendar) => void) | undefined
+  /**
+   * Open the publish-link dialog (Stalwart 1.4 `x:CalendarLink`). Optional and omitted on
+   * servers that do not offer the method, so 0.16 and 1.3 never grow a control that fails.
+   */
+  onPublish?: ((calendar: Calendar) => void) | undefined
 }
 
 export function CalendarList(props: CalendarListProps) {
@@ -269,6 +274,16 @@ export function CalendarList(props: CalendarListProps) {
                       onSelect: () => props.onEdit(calendar),
                       ...(props.disabled ? { disabled: true } : {}),
                     },
+                    ...(props.onPublish !== undefined && mayShareCalendar(calendar.myRights)
+                      ? [
+                          {
+                            id: 'publish',
+                            label: t('calendar.calendars.publish'),
+                            onSelect: () => props.onPublish?.(calendar),
+                            ...(props.disabled ? { disabled: true } : {}),
+                          },
+                        ]
+                      : []),
                     ...(mayDelete(calendar)
                       ? [
                           {

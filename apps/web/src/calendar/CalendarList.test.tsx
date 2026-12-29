@@ -86,6 +86,32 @@ describe('who is offered the share control', () => {
     expect(onShare).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1' }))
   })
 
+  it('offers Publish only when the screen passes a handler — older Stalwart has no CalendarLink', async () => {
+    const onPublish = vi.fn()
+    render(
+      <CalendarList
+        accountId="a"
+        calendars={[calendar()]}
+        canCreate={false}
+        disabled={false}
+        onToggle={() => {}}
+        onCreate={() => {}}
+        onEdit={() => {}}
+        onDelete={() => {}}
+        onPublish={onPublish}
+      />,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Options for Work' }))
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Publish…' }))
+    expect(onPublish).toHaveBeenCalledWith(expect.objectContaining({ id: 'c1' }))
+  })
+
+  it('hides Publish when the screen passes no handler', async () => {
+    renderList([calendar()])
+    await userEvent.click(screen.getByRole('button', { name: 'Options for Work' }))
+    expect(screen.queryByRole('menuitem', { name: 'Publish…' })).not.toBeInTheDocument()
+  })
+
   it('names the row it belongs to, so a rail of four is not four identical buttons', () => {
     renderList([calendar(), calendar({ id: 'c2', name: 'Private' })], () => {})
     expect(screen.getByRole('button', { name: 'Share Work' })).toBeInTheDocument()

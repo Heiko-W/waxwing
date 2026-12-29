@@ -177,6 +177,20 @@ describe('what is written', () => {
     ).toEqual({ name: 'a.txt', parentId: null, blobId: 'blob', type: 'text/plain' })
   })
 
+  it('writes names in Unicode NFC, which 1.4 refuses to store any other way', () => {
+    const nfd = 'cafe\u0301'
+    expect(nfd.normalize('NFC')).toBe('café')
+    expect(newDirectory('typed', { name: nfd, parentId: null }).name).toBe('café')
+    expect(
+      newFile('legacy', {
+        name: nfd,
+        parentId: null,
+        blobId: 'blob',
+        mediaType: 'text/plain',
+      }).name,
+    ).toBe('café')
+  })
+
   it('creates a 1.0 file with `mediaType`, or it is stored as an anonymous binary', () => {
     const created = newFile('typed', {
       name: 'a.txt',

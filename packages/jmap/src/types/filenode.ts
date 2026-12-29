@@ -88,9 +88,48 @@ export interface FileNodeCapability {
   maxSizeFileNodeName: UnsignedInt
   /** A string of characters no name may contain, e.g. `/<>:"\|?*`. */
   forbiddenNameChars: string
-  forbiddenNodeNames: string[]
+  /**
+   * Reserved names the server will refuse. Present on Stalwart 0.16 through 1.3; **absent from
+   * 1.4**, which dropped the capability (JMAP File Storage draft 23) while still refusing the
+   * names. {@link fileNodeNameProblem} falls back to {@link DEFAULT_FORBIDDEN_NODE_NAMES} then.
+   */
+  forbiddenNodeNames?: string[]
   fileNodeQuerySortOptions: string[]
 }
+
+/**
+ * The reserved names Stalwart 0.16–1.3 advertised, kept as the fallback for a 1.4 capability that
+ * no longer lists them. The server still refuses these; checking here is what turns that refusal
+ * into a sentence the reader can act on.
+ */
+export const DEFAULT_FORBIDDEN_NODE_NAMES: readonly string[] = [
+  '.',
+  '..',
+  'CON',
+  'PRN',
+  'AUX',
+  'NUL',
+  'COM0',
+  'COM1',
+  'COM2',
+  'COM3',
+  'COM4',
+  'COM5',
+  'COM6',
+  'COM7',
+  'COM8',
+  'COM9',
+  'LPT0',
+  'LPT1',
+  'LPT2',
+  'LPT3',
+  'LPT4',
+  'LPT5',
+  'LPT6',
+  'LPT7',
+  'LPT8',
+  'LPT9',
+]
 
 export type FileNodeGetRequest = GetRequest
 export type FileNodeGetResponse = GetResponse<FileNode>
@@ -113,8 +152,19 @@ export type FileNodeSetResponse = SetResponse<FileNode>
 
 export interface FileNodeFilterCondition {
   parentId?: Id | null
-  /** Substring match on the name. */
+  /**
+   * Exact name match on Stalwart 0.16, 1.3 and 1.4 (measured 2026-12-29). Older comments in this
+   * repo called it a substring; the live servers never treated it as one. Substring search uses
+   * {@link FileNodeFilterCondition.nameMatch}.
+   */
   name?: string
+  /**
+   * Glob match on the name (`*` / `?`). Measured accepted on 0.16.27, 1.3.2 and 1.4.0, which is
+   * why search uses it rather than `name` (exact) or `text` (1.3.2 answers `text` with no hits).
+   */
+  nameMatch?: string
+  /** Contains match on name, media type or body. Works on 0.16 and 1.4; 1.3.2 returns nothing. */
+  text?: string
   nodeType?: FileNodeType
   type?: string
   minSize?: UnsignedInt
@@ -144,10 +194,9 @@ export type FileNodeQueryChangesResponse = QueryChangesResponse
  */
 export function fileNodeNameProblem(
   name: string,
-  capability: Pick<
-    FileNodeCapability,
-    'forbiddenNameChars' | 'forbiddenNodeNames' | 'maxSizeFileNodeName'
-  >,
+  capability: Pick<FileNodeCapability, 'forbiddenNameChars' | 'maxSizeFileNodeName'> & {
+    forbiddenNodeNames?: readonly string[]
+  },
 ): 'empty' | 'tooLong' | 'forbiddenCharacter' | 'reservedName' | null {
   const trimmed = name.trim()
   if (trimmed === '') return 'empty'
@@ -158,9 +207,24 @@ export function fileNodeNameProblem(
   }
   // The reserved names are compared case-insensitively: `con`, `CON` and `Con` are all the DOS
   // device on the platforms this list exists for.
+  //
+  // Stalwart 1.4 dropped `forbiddenNodeNames` from the capability and still refuses the names.
+  // Reading `.some` on the missing list threw, the Files screen never sent the create, and both
+  // "New folder" and upload died with the dialog still open — the weekly 1.4.0 compat run.
+  const reserved = capability.forbiddenNodeNames ?? DEFAULT_FORBIDDEN_NODE_NAMES
   const upper = trimmed.toUpperCase()
-  if (capability.forbiddenNodeNames.some((reserved) => reserved.toUpperCase() === upper)) {
+  if (reserved.some((entry) => entry.toUpperCase() === upper)) {
     return 'reservedName'
   }
   return null
+}
+
+/**
+ * A `nameMatch` glob that means "the name contains `term`".
+ *
+ * `*` and `?` in the reader's query are stripped rather than escaped: draft 23 gives them no
+ * escape, and treating a typed star as a wildcard would turn a search for `*` into "everything".
+ */
+export function fileNodeNameContains(term: string): string {
+  return `*${term.replaceAll('*', '').replaceAll('?', '')}*`
 }
