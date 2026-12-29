@@ -52,7 +52,16 @@ const DEFAULT_ROOT = DIST
  * meaningful if an attempt WOULD have succeeded at the transport layer, so the upgrade path has
  * to be genuinely forwarded here rather than quietly dropped.
  */
-const PROXY_PATHS = ['/jmap', '/.well-known', '/auth', '/login', '/api', '/logo', '/ui-']
+const PROXY_PATHS = [
+  '/jmap',
+  '/.well-known',
+  '/auth',
+  '/login',
+  '/api',
+  '/logo',
+  '/ui-',
+  '/calfeed',
+]
 
 const PROXY_TARGET = process.env.WAXWING_PROXY_TARGET ?? 'http://127.0.0.1:18080'
 

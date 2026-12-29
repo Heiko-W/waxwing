@@ -1,6 +1,6 @@
 # When Waxwing is 1.0.0
 
-**Status of this list:** 2026-12-23, against v0.26.3.  
+**Status of this list:** 2026-12-29, against v0.26.3.  
 **This document does not raise the version and does not publish a release.** Tagging
 `v1.0.0` remains the owner's call, and only after every **Open** row below is **Done**
 or explicitly accepted in writing.
@@ -57,8 +57,8 @@ Each row names how to check it. A row without a check is not on this list.
 | ID | Check | Status | Evidence / what would close it |
 | --- | --- | --- | --- |
 | T1 | The release zip installs as a Stalwart Application and is served under `/webmail/`. | **Done** | `pnpm e2e:bundle` in `pnpm verify:e2e`. Measured again on 2026-12-23 against 1.0.0, 1.3.2 and 0.16.27 with the v0.26.3 zip. |
-| T2 | The same gate is green on the documented baselines: Stalwart 1.3.2 and 0.16.27. | **Done** | CI jobs `e2e` and `e2e (Stalwart 0.16.27)`; ADR-048, ADR-051. |
-| T3 | The gate is green on the current Stalwart 1.x release, not only on 1.0.0. | **Done** | Current upstream on 2026-12-23 is **v1.3.2**. The fixture default is `v1.3.2-alpine`. `pnpm verify:e2e` is green on 1.3.2 and 0.16.27; a weekly job runs the same gate against `latest` (ADR-051). |
+| T2 | The same gate is green on the documented baselines: Stalwart 1.4.0 and 0.16.27. | **Done** | CI jobs `e2e` and `e2e (Stalwart 0.16.27)`; ADR-048, ADR-052. |
+| T3 | The gate is green on the current Stalwart 1.x release, not only on 1.0.0. | **Done** | Current upstream on 2026-12-29 is **v1.4.0**. The fixture default is `v1.4.0-alpine`. `pnpm verify:e2e` is green on 1.4.0 and 0.16.27; a weekly job runs the same gate against `latest` (ADR-052). |
 | T4 | An admin can pin a version, verify origin, upgrade deliberately, and roll back, using only Stalwart and the release artefacts. | **Done** | [`docs/stalwart-admin-playbook.md`](stalwart-admin-playbook.md), checked against live 1.0.0, 1.3.2 and 0.16.27 on 2026-12-23. |
 | T5 | Other JMAP servers. | **Accepted** | FR-SRV-01/02 are best effort. Stalwart is the server 1.0 is for. Cyrus has no container image this project can gate on. |
 

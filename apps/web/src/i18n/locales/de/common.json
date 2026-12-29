@@ -2055,7 +2055,8 @@
       "saveFailed": "Der Kalender konnte nicht gespeichert werden.",
       "toggleFailed": "Der Kalender konnte nicht ein- oder ausgeblendet werden.",
       "share": "{{name}} freigeben",
-      "sharedTitle": "Freigegeben"
+      "sharedTitle": "Freigegeben",
+      "publish": "Veröffentlichen…"
     },
     "colors": {
       "red": "Rot",
@@ -2092,6 +2093,24 @@
       "noPeople": "Es gibt niemanden, den man fragen könnte.",
       "unavailable": "Für diese Person kam keine Verfügbarkeit zurück.",
       "period": "{{name}} ist am {{day}} von {{from}} bis {{to}} belegt."
+    },
+    "links": {
+      "title": "„{{name}}“ veröffentlichen",
+      "warning": "Wer die Adresse hat, kann diesen Kalender lesen. Behandle den Link wie ein Passwort.",
+      "loading": "Veröffentlichte Links werden geladen…",
+      "empty": "Dieser Kalender hat keine veröffentlichten Links.",
+      "unnamed": "Unbenannter Link",
+      "label": "Bezeichnung",
+      "labelPlaceholder": "Für wen ist dieser Link?",
+      "detail": "Sichtbare Angaben",
+      "detailBusy": "Nur belegte Zeiten",
+      "detailFull": "Termindetails",
+      "create": "Link erzeugen",
+      "copy": "Adresse kopieren",
+      "copied": "Adresse kopiert",
+      "revoke": "Widerrufen",
+      "done": "Fertig",
+      "failed": "Der Kalenderlink konnte nicht aktualisiert werden."
     }
   },
   "files": {

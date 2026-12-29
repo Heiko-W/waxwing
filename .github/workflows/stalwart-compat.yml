@@ -1,6 +1,6 @@
 # Waxwing — scheduled compatibility against the latest published Stalwart.
 #
-# The pull-request CI pins two servers (1.3.2 and 0.16.27). A pin cannot see the release that
+# The pull-request CI pins two servers (1.4.0 and 0.16.27). A pin cannot see the release that
 # lands tomorrow, and Stalwart has changed wire formats without naming them (ADR-048). This
 # workflow is that missing look: once a week, and on demand, it runs the same `pnpm verify:e2e`
 # gate against `stalwartlabs/stalwart:latest`.

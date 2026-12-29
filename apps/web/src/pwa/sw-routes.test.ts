@@ -218,6 +218,7 @@ describe('navigateDenylist', () => {
       '/auth/token',
       '/login',
       '/api/auth',
+      '/calfeed/abc.ics',
       '/branding/logo.svg',
       '/assets/index-abc123.js',
       '/config.json',

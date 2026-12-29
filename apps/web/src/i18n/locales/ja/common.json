@@ -2022,7 +2022,8 @@
       "saveFailed": "カレンダーを保存できませんでした。",
       "toggleFailed": "カレンダーの表示を切り替えられませんでした。",
       "share": "{{name}} を共有",
-      "sharedTitle": "共有中"
+      "sharedTitle": "共有中",
+      "publish": "公開…"
     },
     "colors": {
       "red": "赤",
@@ -2056,6 +2057,24 @@
       "noPeople": "たずねられる相手がいません。",
       "unavailable": "その人の空き状況は返ってきませんでした。",
       "period": "{{name}} は {{day}} の {{from}} から {{to}} まで予定が入っています。"
+    },
+    "links": {
+      "title": "「{{name}}」を公開",
+      "warning": "アドレスを知っている人はこのカレンダーを読めます。リンクはパスワードと同じように扱ってください。",
+      "loading": "公開リンクを読み込み中…",
+      "empty": "このカレンダーに公開リンクはありません。",
+      "unnamed": "無題のリンク",
+      "label": "ラベル",
+      "labelPlaceholder": "このリンクは誰向けですか？",
+      "detail": "表示する内容",
+      "detailBusy": "予定ありの時間のみ",
+      "detailFull": "予定の詳細",
+      "create": "リンクを作成",
+      "copy": "アドレスをコピー",
+      "copied": "アドレスをコピーしました",
+      "revoke": "取り消す",
+      "done": "完了",
+      "failed": "カレンダーリンクを更新できませんでした。"
     }
   },
   "files": {

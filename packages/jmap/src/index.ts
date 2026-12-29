@@ -69,6 +69,7 @@ export {
   NO_FILE_RIGHTS,
   newDirectory,
   newFile,
+  nfcFileName,
   normalizeFileNode,
   normalizeFileNodes,
 } from './filenode-wire'
@@ -100,7 +101,11 @@ export {
 // Transport (injectable fetch).
 export type { FetchLike, Transport } from './transport'
 export { getWithAuth, postApi, resolveFetch } from './transport'
-export { fileNodeNameProblem } from './types/filenode'
+export {
+  DEFAULT_FORBIDDEN_NODE_NAMES,
+  fileNodeNameContains,
+  fileNodeNameProblem,
+} from './types/filenode'
 // Wire types (RFC 8620 core + RFC 8621 mail).
 export type * from './types/index'
 export { MailboxRoles } from './types/mail'

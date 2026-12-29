@@ -86,6 +86,7 @@ import { ScreenBar } from '../app/shell/ScreenBar'
 import shellStyles from '../app/shell/shell.module.css'
 import { useOnline } from '../app/use-online'
 import { formatDate, formatRelativeTime } from '../i18n/formatters'
+import { serverSupportsSelfService } from '../settings/stalwart-client'
 import type { CalendarSharingClient } from '../sharing/calendar-share-client'
 import { makeCalendarSharingClient } from '../sharing/calendar-share-client'
 import { IncomingShares } from '../sharing/IncomingShares'
@@ -131,6 +132,7 @@ const IcsImportDialog = lazy(() => import('./IcsImportDialog'))
  * of calendar sessions never open.
  */
 const CalendarShareDialog = lazy(() => import('../sharing/CalendarShareDialog'))
+const CalendarLinkDialog = lazy(() => import('./CalendarLinkDialog'))
 
 import CalendarDialog, { CalendarDeleteDialog } from './CalendarDialog'
 import {
@@ -140,6 +142,7 @@ import {
   NO_OVERRIDES,
   visibleCalendarIds,
 } from './CalendarList'
+import { makeCalendarLinkClient } from './calendar-link-client'
 import { EventFacts } from './EventFacts'
 import { zoneDiffersFromLocal } from './jscalendar-time'
 import {
@@ -315,6 +318,9 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
    * names two calendars once there are two accounts.
    */
   const [sharingId, setSharingId] = useState<{ accountId: Id; calendarId: Id } | null>(null)
+  const [publishingId, setPublishingId] = useState<{ accountId: Id; calendarId: Id } | null>(null)
+  /** `null` until the probe returns; `false` hides Publish on 0.16/1.3 and when the method is refused. */
+  const [linksSupported, setLinksSupported] = useState(false)
   /**
    * Whose availability is drawn behind the week grid (S-6) — a principal id, or `null` for nobody.
    *
@@ -759,6 +765,31 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
     }
   }, [online, loadCalendars])
 
+  /*
+   * Probe `x:CalendarLink` once the session can speak `urn:stalwart:jmap`. The method is absent
+   * on 0.16 and 1.3 (`unknownMethod`); drawing Publish there would be a control that only fails.
+   * Tests that inject a CalendarClient without a JMAP `call` skip the probe and keep the item hidden.
+   */
+  useEffect(() => {
+    if (
+      sessionClient === null ||
+      ownAccountId === null ||
+      !serverSupportsSelfService(connected?.jmapSession ?? null, ownAccountId)
+    ) {
+      setLinksSupported(false)
+      return
+    }
+    let cancelled = false
+    void makeCalendarLinkClient(sessionClient, ownAccountId)
+      .supported()
+      .then((ok) => {
+        if (!cancelled) setLinksSupported(ok)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [sessionClient, ownAccountId, connected?.jmapSession])
+
   /** The share dialog's subject, read from the LIVE list of its own account — see {@link sharingId}. */
   const sharing =
     sharingId === null
@@ -766,6 +797,18 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
       : ((networkCalendars
           .get(sharingId.accountId)
           ?.find((calendar) => calendar.id === sharingId.calendarId) ?? null) as Calendar | null)
+  const publishing =
+    publishingId === null
+      ? null
+      : ((networkCalendars
+          .get(publishingId.accountId)
+          ?.find((calendar) => calendar.id === publishingId.calendarId) ?? null) as Calendar | null)
+  const linkClients = useMemo(() => {
+    const next = new Map<Id, ReturnType<typeof makeCalendarLinkClient>>()
+    if (sessionClient === null) return next
+    for (const id of accountIds) next.set(id, makeCalendarLinkClient(sessionClient, id))
+    return next
+  }, [sessionClient, accountIds])
 
   /*
    * The reader's calendar addresses (K-10), from EVERY account (#79).
@@ -1394,6 +1437,12 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
                 : {
                     onShare: (id: Id, calendar: Calendar) =>
                       setSharingId({ accountId: id, calendarId: calendar.id }),
+                    ...(linksSupported
+                      ? {
+                          onPublish: (id: Id, calendar: Calendar) =>
+                            setPublishingId({ accountId: id, calendarId: calendar.id }),
+                        }
+                      : {}),
                   })}
             />
             {/* The availability layer's control, under the list of layers it joins — a calendar is
@@ -1556,6 +1605,14 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
                       setCalendarsOpen(false)
                       setSharingId({ accountId: id, calendarId: calendar.id })
                     },
+                    ...(linksSupported
+                      ? {
+                          onPublish: (id: Id, calendar: Calendar) => {
+                            setCalendarsOpen(false)
+                            setPublishingId({ accountId: id, calendarId: calendar.id })
+                          },
+                        }
+                      : {}),
                   })}
             />
             {showAvailability && (
@@ -1589,6 +1646,21 @@ export default function CalendarPage(props: CalendarPageProps): ReactNode {
               // Re-read, so the row's "shared" marker is the server's answer rather than this
               // screen's guess — and so the dialog, which adopts the prop, shows what really landed.
               onChanged={() => void loadCalendars()}
+            />
+          </Suspense>
+        )}
+
+      {publishing !== null &&
+        publishingId !== null &&
+        linkClients.get(publishingId.accountId) !== undefined && (
+          <Suspense fallback={null}>
+            <CalendarLinkDialog
+              calendarId={publishing.id}
+              name={publishing.name}
+              client={
+                linkClients.get(publishingId.accountId) as ReturnType<typeof makeCalendarLinkClient>
+              }
+              onClose={() => setPublishingId(null)}
             />
           </Suspense>
         )}
@@ -1735,6 +1807,7 @@ interface CalendarSectionsProps {
   onEdit: (accountId: Id, calendar: Calendar) => void
   onDelete: (accountId: Id, calendar: Calendar) => void
   onShare?: ((accountId: Id, calendar: Calendar) => void) | undefined
+  onPublish?: ((accountId: Id, calendar: Calendar) => void) | undefined
 }
 
 /**
@@ -1769,6 +1842,11 @@ function CalendarSections(props: CalendarSectionsProps): ReactNode {
           ? {}
           : {
               onShare: (calendar: Calendar) => props.onShare?.(props.ownAccountId, calendar),
+            })}
+        {...(props.onPublish === undefined
+          ? {}
+          : {
+              onPublish: (calendar: Calendar) => props.onPublish?.(props.ownAccountId, calendar),
             })}
       />
       {props.accounts.map((account) => {

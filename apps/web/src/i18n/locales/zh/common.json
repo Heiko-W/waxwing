@@ -2022,7 +2022,8 @@
       "saveFailed": "无法保存此日历。",
       "toggleFailed": "无法显示或隐藏此日历。",
       "share": "共享{{name}}",
-      "sharedTitle": "已共享"
+      "sharedTitle": "已共享",
+      "publish": "发布…"
     },
     "colors": {
       "red": "红色",
@@ -2056,6 +2057,24 @@
       "noPeople": "没有可查询的人。",
       "unavailable": "未能取得此人的空闲状态。",
       "period": "{{name}}在{{day}} {{from}} 至 {{to}} 有安排。"
+    },
+    "links": {
+      "title": "发布“{{name}}”",
+      "warning": "任何持有该地址的人都可以读取此日历。请像保管密码一样保管此链接。",
+      "loading": "正在加载已发布的链接…",
+      "empty": "此日历没有已发布的链接。",
+      "unnamed": "未命名链接",
+      "label": "标签",
+      "labelPlaceholder": "此链接给谁用？",
+      "detail": "可见内容",
+      "detailBusy": "仅忙碌时段",
+      "detailFull": "活动详情",
+      "create": "创建链接",
+      "copy": "复制地址",
+      "copied": "地址已复制",
+      "revoke": "撤销",
+      "done": "完成",
+      "failed": "无法更新日历链接。"
     }
   },
   "files": {

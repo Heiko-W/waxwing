@@ -28,7 +28,9 @@ const PROXY_TARGET = process.env.WAXWING_PROXY_TARGET ?? 'http://127.0.0.1:18080
 // (`/auth`), the browser login SPA (`/login`) with its POST target (`/api/auth`) and logo
 // (`/logo`). From 1.3 the login page loads hashed `/ui-<hash>.js`, `/ui-<hash>.css` and
 // `/ui-l10n-…` — without `/ui-` the script 404s, the form submits as a GET, and OAuth never
-// leaves the login screen (measured 2026-12-23). None collide with Vite's own dev paths
+// leaves the login screen (measured 2026-12-23). From 1.4, `/calfeed/` is the public ICS
+// address of a published calendar link; without it a click on that URL is answered with the
+// SPA shell. None collide with Vite's own dev paths
 // (`/@vite`, `/@fs`, `/@id`, `/src`, `/node_modules`), so the HMR client and module server
 // keep working. Absolute session/OIDC URLs are made same-origin by setting
 // STALWART_PUBLIC_URL to the browser origin (see e2e/stalwart/docker-compose.yml), so the
@@ -44,6 +46,7 @@ function demoProxy(target: string): Record<string, ProxyOptions> {
     '/api': http,
     '/logo': http,
     '/ui-': http,
+    '/calfeed': http,
   }
 }
 

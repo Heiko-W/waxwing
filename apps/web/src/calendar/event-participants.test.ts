@@ -126,6 +126,31 @@ describe('participantsFromEvent', () => {
     expect(rows[0]?.key).toBe('mine')
   })
 
+  it('treats Stalwart 1.4 `isOwner` as the organiser, even with no `roles.owner`', () => {
+    // Measured on v1.4.0: the server-added organiser has `isOwner: true` and no `roles` at all.
+    const rows = participantsFromEvent(
+      event({
+        organizerCalendarAddress: 'mailto:alice@waxwing.test',
+        participants: {
+          p1: {
+            '@type': 'Participant',
+            calendarAddress: 'mailto:bob@waxwing.test',
+            roles: { attendee: true },
+            participationStatus: 'needs-action',
+          },
+          owner: {
+            '@type': 'Participant',
+            calendarAddress: 'mailto:alice@waxwing.test',
+            isOwner: true,
+          },
+        },
+      }),
+    )
+    const organizer = rows.find((row) => row.address === 'alice@waxwing.test')
+    expect(organizer?.isOrganizer).toBe(true)
+    expect(organizer?.roles.owner).toBe(true)
+  })
+
   it('puts the organiser first and is stable whatever the map order was', () => {
     // JSON does not promise key order, so a list sorted by nothing reshuffles between two reads of
     // the same event — which reads as the list having changed.
@@ -191,6 +216,7 @@ describe('participantsToPatch', () => {
     const patch = participantsToPatch([bob, chair])
     expect(patch[bob.key]?.expectReply).toBe(true)
     expect(patch[chair.key]?.expectReply).toBeUndefined()
+    expect(patch[chair.key]?.isOwner).toBe(true)
   })
 
   /**

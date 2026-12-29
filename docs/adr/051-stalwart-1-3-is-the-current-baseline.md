@@ -1,6 +1,6 @@
 # 051 — Stalwart 1.3.2 is the current 1.x baseline; 0.16.27 stays; latest is a scheduled check
 
-- **Status:** accepted
+- **Status:** superseded by ADR-052
 - **Date:** 2026-12-23
 - **Relates to:** NFR-COMPAT-02, ADR-048, `e2e/stalwart/docker-compose.yml`,
   `.github/workflows/ci.yml`, `.github/workflows/stalwart-compat.yml`

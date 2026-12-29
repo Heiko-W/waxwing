@@ -2055,7 +2055,8 @@
       "saveFailed": "The calendar could not be saved.",
       "toggleFailed": "The calendar could not be shown or hidden.",
       "share": "Share {{name}}",
-      "sharedTitle": "Shared"
+      "sharedTitle": "Shared",
+      "publish": "Publish…"
     },
     "colors": {
       "red": "Red",
@@ -2092,6 +2093,24 @@
       "noPeople": "There is nobody to ask.",
       "unavailable": "No availability came back for that person.",
       "period": "{{name}} is busy on {{day}} from {{from}} to {{to}}."
+    },
+    "links": {
+      "title": "Publish “{{name}}”",
+      "warning": "Anyone who has the address can read this calendar. Treat the link like a password.",
+      "loading": "Loading published links…",
+      "empty": "This calendar has no published links.",
+      "unnamed": "Untitled link",
+      "label": "Label",
+      "labelPlaceholder": "Who is this link for?",
+      "detail": "Visible details",
+      "detailBusy": "Busy times only",
+      "detailFull": "Event details",
+      "create": "Create link",
+      "copy": "Copy address",
+      "copied": "Address copied",
+      "revoke": "Revoke",
+      "done": "Done",
+      "failed": "The calendar link could not be updated."
     }
   },
   "files": {

@@ -2055,7 +2055,8 @@
       "saveFailed": "Takvim kaydedilemedi.",
       "toggleFailed": "Takvim gösterilemedi veya gizlenemedi.",
       "share": "{{name}} takvimini paylaş",
-      "sharedTitle": "Paylaşılan"
+      "sharedTitle": "Paylaşılan",
+      "publish": "Yayınla…"
     },
     "colors": {
       "red": "Kırmızı",
@@ -2092,6 +2093,24 @@
       "noPeople": "Sorulacak kimse yok.",
       "unavailable": "Bu kişi için uygunluk bilgisi gelmedi.",
       "period": "{{name}}, {{day}} günü {{from}} ile {{to}} arasında meşgul."
+    },
+    "links": {
+      "title": "“{{name}}” yayınla",
+      "warning": "Adresi olan herkes bu takvimi okuyabilir. Bağlantıyı bir parola gibi saklayın.",
+      "loading": "Yayımlanan bağlantılar yükleniyor…",
+      "empty": "Bu takvimin yayımlanmış bağlantısı yok.",
+      "unnamed": "Adsız bağlantı",
+      "label": "Etiket",
+      "labelPlaceholder": "Bu bağlantı kimin için?",
+      "detail": "Görünen ayrıntılar",
+      "detailBusy": "Yalnızca meşgul zamanlar",
+      "detailFull": "Etkinlik ayrıntıları",
+      "create": "Bağlantı oluştur",
+      "copy": "Adresi kopyala",
+      "copied": "Adres kopyalandı",
+      "revoke": "İptal et",
+      "done": "Tamam",
+      "failed": "Takvim bağlantısı güncellenemedi."
     }
   },
   "files": {

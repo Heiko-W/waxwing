@@ -2095,7 +2095,8 @@
       "saveFailed": "Non è stato possibile salvare il calendario.",
       "toggleFailed": "Non è stato possibile mostrare o nascondere il calendario.",
       "share": "Condividi {{name}}",
-      "sharedTitle": "Condivisi"
+      "sharedTitle": "Condivisi",
+      "publish": "Pubblica…"
     },
     "colors": {
       "red": "Rosso",
@@ -2135,6 +2136,24 @@
       "noPeople": "Non c’è nessuno a cui chiederla.",
       "unavailable": "Per quella persona non è arrivata nessuna disponibilità.",
       "period": "{{name}} è occupato {{day}} dalle {{from}} alle {{to}}."
+    },
+    "links": {
+      "title": "Pubblica «{{name}}»",
+      "warning": "Chiunque abbia l’indirizzo può leggere questo calendario. Tratta il link come una password.",
+      "loading": "Caricamento dei link pubblicati…",
+      "empty": "Questo calendario non ha link pubblicati.",
+      "unnamed": "Link senza titolo",
+      "label": "Etichetta",
+      "labelPlaceholder": "Per chi è questo link?",
+      "detail": "Dettagli visibili",
+      "detailBusy": "Solo orari occupati",
+      "detailFull": "Dettagli degli eventi",
+      "create": "Crea link",
+      "copy": "Copia indirizzo",
+      "copied": "Indirizzo copiato",
+      "revoke": "Revoca",
+      "done": "Fatto",
+      "failed": "Impossibile aggiornare il link del calendario."
     }
   },
   "files": {

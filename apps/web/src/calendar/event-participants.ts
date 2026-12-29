@@ -100,7 +100,33 @@ function hasOwnerRole(roles: unknown): boolean {
   )
 }
 
-const MODELLED_KEYS = new Set(['@type', 'name', 'calendarAddress', 'roles', 'participationStatus'])
+const MODELLED_KEYS = new Set([
+  '@type',
+  'name',
+  'calendarAddress',
+  'roles',
+  'role',
+  'isOwner',
+  'participationStatus',
+])
+
+/** Does this participant own the event? 1.4 says `isOwner`; older servers said `roles.owner`. */
+function isOwnerParticipant(participant: Participant): boolean {
+  return participant.isOwner === true || hasOwnerRole(participant.roles)
+}
+
+/** Roles as the rest of the client already reads them, filling 1.4's `role` / `isOwner` in. */
+function rolesOf(participant: Participant): Record<string, boolean> {
+  const roles: Record<string, boolean> =
+    typeof participant.roles === 'object' && participant.roles !== null
+      ? { ...(participant.roles as Record<string, boolean>) }
+      : {}
+  if (typeof participant.role === 'string' && participant.role !== '') {
+    roles[participant.role] = true
+  }
+  if (participant.isOwner === true) roles.owner = true
+  return roles
+}
 
 /**
  * Reads an event's `participants` map into a de-duplicated, ordered list.
@@ -153,12 +179,9 @@ export function participantsFromEvent(event: CalendarEvent): ParticipantRow[] {
       calendarAddress,
       address,
       name: typeof participant.name === 'string' ? participant.name : '',
-      roles:
-        hasOwnerRole(participant.roles) || typeof participant.roles === 'object'
-          ? ((participant.roles ?? {}) as Record<string, boolean>)
-          : {},
+      roles: rolesOf(participant),
       participationStatus: readStatus(participant.participationStatus),
-      isOrganizer: hasOwnerRole(participant.roles) || (address !== '' && address === organizer),
+      isOrganizer: isOwnerParticipant(participant) || (address !== '' && address === organizer),
       rest,
     }
     const existing = byAddress.get(identity)
@@ -227,6 +250,9 @@ export function participantsToPatch(rows: readonly ParticipantRow[]): Record<str
     }
     if (row.name !== '') participant.name = row.name
     if (Object.keys(row.roles).length > 0) participant.roles = row.roles
+    // 1.4 reads `isOwner` as the ownership bit and no longer infers it from `roles.owner` alone
+    // once another participant is marked owner. Writing both keeps 0.16–1.3 and 1.4 in agreement.
+    if (row.isOrganizer || row.roles.owner === true) participant.isOwner = true
     if (row.participationStatus !== null) participant.participationStatus = row.participationStatus
     if (!row.isOrganizer && participant.expectReply === undefined) participant.expectReply = true
     // NEVER `map[row.key] = …` unguarded: a second row under a key already taken overwrites the

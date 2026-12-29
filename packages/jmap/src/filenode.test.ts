@@ -102,6 +102,17 @@ describe('fileNodeNameProblem', () => {
     }
   })
 
+  it('still refuses a reserved name when 1.4 omitted `forbiddenNodeNames` from the capability', () => {
+    // The weekly 1.4.0 compat run: `capability.forbiddenNodeNames.some` threw, New folder and
+    // upload never left the browser, and the dialog stayed open.
+    const withoutList = {
+      forbiddenNameChars: CAPABILITY.forbiddenNameChars,
+      maxSizeFileNodeName: CAPABILITY.maxSizeFileNodeName,
+    }
+    expect(fileNodeNameProblem('notes.txt', withoutList)).toBeNull()
+    expect(fileNodeNameProblem('CON', withoutList)).toBe('reservedName')
+  })
+
   it('rejects a reserved DOS device name, whatever its case', () => {
     // A user typing "con" for "contract" gets a refusal they cannot possibly have predicted, so
     // catching it here is the difference between an explanation and a server error.

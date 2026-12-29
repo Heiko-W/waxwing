@@ -157,6 +157,16 @@ export interface Participant {
   sentBy?: CalendarAddress
   /** `owner`, `attendee`, `chair`, `optional`, `required`, … — a set, not a single value. */
   roles?: Record<string, boolean>
+  /**
+   * JSCalendar 25 / Stalwart 1.4: the participant's primary role (`attendee`, `chair`, …).
+   * Older servers put the same information in {@link Participant.roles}.
+   */
+  role?: string
+  /**
+   * JSCalendar 25 / Stalwart 1.4: this participant owns the event. 0.16–1.3 said the same with
+   * `roles.owner`. Measured on 1.4.0: the server-added organiser has `isOwner: true` and no `roles`.
+   */
+  isOwner?: boolean
   /** `individual`, `group`, `resource`, `location`. Stalwart fills this in for the organiser. */
   kind?: string
   participationStatus?: ParticipationStatus
